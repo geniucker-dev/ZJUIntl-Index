@@ -6,13 +6,6 @@ export interface LocalizedText {
   en: string
 }
 
-export interface UtilityAction {
-  kind: 'about' | 'localeToggle' | 'themeToggle'
-  label: LocalizedText
-  ariaLabel?: LocalizedText
-  hash?: string
-}
-
 export interface SearchEngine {
   id: string
   label: LocalizedText
@@ -26,11 +19,20 @@ export interface SupportingLink {
   url: string
 }
 
+export interface AboutParagraphBlock {
+  type: 'paragraph'
+  content: LocalizedText
+}
+
+export interface AboutLinkBlock extends SupportingLink {
+  type: 'link'
+}
+
+export type AboutBlock = AboutParagraphBlock | AboutLinkBlock
+
 export interface AboutContent {
   title: LocalizedText
-  body: LocalizedText[]
-  feedback?: LocalizedText
-  links?: SupportingLink[]
+  blocks: AboutBlock[]
 }
 
 export interface SiteLink {
@@ -56,6 +58,5 @@ export interface SiteData {
   }
   about: AboutContent
   searchEngines: SearchEngine[]
-  utility: UtilityAction[]
   sections: SiteSection[]
 }

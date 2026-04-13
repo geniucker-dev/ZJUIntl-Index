@@ -39,11 +39,20 @@ export interface SupportingLinkModel {
   url: string
 }
 
+export interface AboutParagraphBlockModel {
+  type: 'paragraph'
+  content: LocalizedText
+}
+
+export interface AboutLinkBlockModel extends SupportingLinkModel {
+  type: 'link'
+}
+
+export type AboutBlockModel = AboutParagraphBlockModel | AboutLinkBlockModel
+
 export interface AboutModel {
   title: LocalizedText
-  body: LocalizedText[]
-  feedback?: LocalizedText
-  supportingLinks?: SupportingLinkModel[]
+  blocks: AboutBlockModel[]
 }
 
 export interface SearchPanelModel {

@@ -121,35 +121,27 @@ onBeforeUnmount(() => {
         </button>
       </header>
 
-      <p
-        v-for="(paragraph, index) in about.body"
-        :key="index"
-        class="about-surface__body"
+      <template
+        v-for="(block, index) in about.blocks"
+        :key="block.type === 'link' ? block.id : `paragraph-${index}`"
       >
-        {{ paragraph[locale] }}
-      </p>
-      <p
-        v-if="about.feedback"
-        class="about-surface__feedback"
-      >
-        {{ about.feedback[locale] }}
-      </p>
-
-      <ul
-        v-if="about.supportingLinks?.length"
-        class="about-surface__links"
-      >
-        <li
-          v-for="item in about.supportingLinks"
-          :key="item.id"
+        <p
+          v-if="block.type === 'paragraph'"
+          class="about-surface__body"
+        >
+          {{ block.content[locale] }}
+        </p>
+        <p
+          v-else
+          class="about-surface__link"
         >
           <a
-            :href="item.url"
+            :href="block.url"
             target="_blank"
             rel="noreferrer"
-          >{{ item.label[locale] }}</a>
-        </li>
-      </ul>
+          >{{ block.label[locale] }}</a>
+        </p>
+      </template>
     </section>
   </div>
 </template>
@@ -192,7 +184,7 @@ onBeforeUnmount(() => {
 .about-surface__eyebrow,
 .about-surface__title,
 .about-surface__body,
-.about-surface__feedback {
+.about-surface__link {
   margin: 0;
 }
 
@@ -208,7 +200,7 @@ onBeforeUnmount(() => {
 }
 
 .about-surface__body,
-.about-surface__feedback {
+.about-surface__link {
   line-height: 1.56;
   font-size: 0.88rem;
 }
@@ -224,14 +216,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.about-surface__links {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding-left: 1.1rem;
-}
-
-.about-surface__links a {
+.about-surface__link a {
   color: var(--homepage-accent);
 }
 </style>

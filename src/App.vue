@@ -16,9 +16,7 @@ type SearchPanelExpose = {
 const data = loadSiteData()
 const { locale, toggleLocale } = useLocale()
 const { theme, toggleTheme } = useTheme()
-const { isOpen, open, close } = useAboutHash(
-  data.utility.find((item) => item.kind === 'about')?.hash ?? '#about'
-)
+const { isOpen, open, close } = useAboutHash('#about')
 const { query, selectedEngineId, setEngine, submitSearch } = useSearch(data.searchEngines, {
   navigate: navigateTo,
 })

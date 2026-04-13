@@ -3,19 +3,28 @@ import { expect, test } from '@playwright/test'
 test('homepage major flows work', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'ZJUIntl Index' })).toBeVisible()
-  await expect(page.getByRole('link', { name: '知乎', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.locator('.section-grid__section a').first()).toBeVisible()
   const engineTrigger = page.getByRole('button', { name: /搜索引擎/i })
+  const engineOptions = page.getByRole('option')
+  const selectedOption = page.locator('[role="option"][aria-selected="true"]')
   await engineTrigger.hover()
-  await expect(page.locator('[data-engine-id="search-1"]')).toBeVisible()
+  await expect(engineOptions.first()).toBeVisible()
   await engineTrigger.press('ArrowDown')
-  await expect(page.locator('[data-engine-id="search-1"]')).toBeFocused()
+  await expect(selectedOption).toBeFocused()
+  const selectedLabel = (await selectedOption.textContent())?.trim() ?? ''
   await page.keyboard.press('ArrowRight')
-  await expect(page.locator('[data-engine-id="search-2"]')).toBeFocused()
+  await expect(engineOptions.nth(1)).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('searchbox')).toBeFocused()
+
   await engineTrigger.click()
-  await page.locator('[data-engine-id="search-3"]').click()
+  await engineOptions.nth(1).click()
+  await engineTrigger.hover()
+  await expect(selectedOption).toBeVisible()
+  await expect(selectedOption).toHaveText(/.+/)
+  await expect(selectedOption).not.toHaveText(selectedLabel)
+
   await page.getByRole('switch', { name: /toggle light or dark theme|切换亮色或暗色主题/i }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
@@ -23,7 +32,7 @@ test('homepage major flows work', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
   await page.getByRole('button', { name: /switch display language|切换显示语言/i }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'ZJUIntl Index' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   await page.getByRole('button', { name: /open about panel|打开关于面板/i }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -36,7 +45,7 @@ test('homepage major flows work', async ({ page }) => {
 
 test('site data remains coherent and empty search keeps focus', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('link', { name: '学在浙大' })).toBeVisible()
+  await expect(page.locator('.section-grid__section a').first()).toBeVisible()
 
   const searchbox = page.getByRole('searchbox')
   await searchbox.fill('   ')
@@ -44,7 +53,7 @@ test('site data remains coherent and empty search keeps focus', async ({ page })
   await expect(searchbox).toBeFocused()
 
   await page.setViewportSize({ width: 480, height: 900 })
-  await expect(page.getByRole('link', { name: '学在浙大' })).toBeVisible()
+  await expect(page.locator('.section-grid__section a').first()).toBeVisible()
 })
 
 test('responsive widths stay usable without overflow or topbar collisions', async ({ page }) => {
@@ -56,7 +65,7 @@ test('responsive widths stay usable without overflow or topbar collisions', asyn
     { width: 320, height: 740 },
   ]) {
     await page.setViewportSize(viewport)
-    await expect(page.getByRole('heading', { level: 1, name: 'ZJUIntl Index' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByRole('searchbox')).toBeVisible()
 
     const geometry = await page.evaluate(() => {

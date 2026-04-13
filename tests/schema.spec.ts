@@ -8,8 +8,15 @@ describe('site data validation', () => {
   })
 
   it('rejects missing locales', () => {
-    const invalid = structuredClone(siteData)
-    delete invalid.site.title.zh
+    const invalid = {
+      ...structuredClone(siteData),
+      site: {
+        ...siteData.site,
+        title: {
+          en: siteData.site.title.en,
+        },
+      },
+    }
 
     expect(() => validateSiteData(invalid)).toThrow(/Invalid site data/i)
   })
@@ -24,6 +31,13 @@ describe('site data validation', () => {
   it('rejects search templates without a query placeholder', () => {
     const invalid = structuredClone(siteData)
     invalid.searchEngines[0].template = 'https://example.com'
+
+    expect(() => validateSiteData(invalid)).toThrow(/Invalid site data/i)
+  })
+
+  it('rejects malformed about blocks', () => {
+    const invalid = structuredClone(siteData)
+    invalid.about.blocks[0] = { type: 'paragraph' }
 
     expect(() => validateSiteData(invalid)).toThrow(/Invalid site data/i)
   })

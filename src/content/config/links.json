@@ -1,14 +1,14 @@
 {
   "sections": [
     {
-      "id": "section-1",
+      "id": "zju-academics",
       "title": {
         "zh": "浙大 · 教学",
         "en": "ZJU · Academics"
       },
       "links": [
         {
-          "id": "section-1-xzzd",
+          "id": "zju-study-portal",
           "label": {
             "zh": "学在浙大",
             "en": "ZJU Study Portal"
@@ -16,7 +16,7 @@
           "url": "https://courses.zju.edu.cn/user/index"
         },
         {
-          "id": "section-1-jww",
+          "id": "undergraduate-affairs",
           "label": {
             "zh": "教务网(本)",
             "en": "Undergraduate Affairs"
@@ -24,7 +24,7 @@
           "url": "https://zdbk.zju.edu.cn/"
         },
         {
-          "id": "section-1-dxs",
+          "id": "dashexian-ai",
           "label": {
             "zh": "大先生AI",
             "en": "Dashexian AI"
@@ -32,7 +32,7 @@
           "url": "https://chat.zju.edu.cn/login"
         },
         {
-          "id": "section-1-tsgyy",
+          "id": "library-booking",
           "label": {
             "zh": "图书馆预约",
             "en": "Library Booking"
@@ -40,7 +40,7 @@
           "url": "https://booking.lib.zju.edu.cn/"
         },
         {
-          "id": "section-1-zykt",
+          "id": "zhiyun-classroom",
           "label": {
             "zh": "智云课堂",
             "en": "Zhiyun Classroom"
@@ -48,7 +48,7 @@
           "url": "https://classroom.zju.edu.cn/"
         },
         {
-          "id": "section-1-wsbm",
+          "id": "online-registration",
           "label": {
             "zh": "网上报名",
             "en": "Online Registration"
@@ -56,7 +56,7 @@
           "url": "https://zdbk.zju.edu.cn/kszx/index/initMenu.zf"
         },
         {
-          "id": "section-1-jjw_yjs",
+          "id": "graduate-affairs",
           "label": {
             "zh": "教务网(研)",
             "en": "Graduate Affairs"
@@ -64,7 +64,7 @@
           "url": "https://yjsy.zju.edu.cn/"
         },
         {
-          "id": "section-1-yzzd",
+          "id": "graduate-portal",
           "label": {
             "zh": "研在浙大",
             "en": "Graduate Portal"
@@ -72,7 +72,7 @@
           "url": "https://research.zju.edu.cn"
         },
         {
-          "id": "section-1-pta",
+          "id": "pta",
           "label": {
             "zh": "PTA",
             "en": "PTA"
@@ -80,7 +80,7 @@
           "url": "https://pintia.cn/problem-sets?tab=0"
         },
         {
-          "id": "section-1-sztzw",
+          "id": "quality-development",
           "label": {
             "zh": "素质拓展网",
             "en": "Quality Development"
@@ -88,7 +88,7 @@
           "url": "https://sztz.zju.edu.cn/"
         },
         {
-          "id": "section-1-jxzygl",
+          "id": "teaching-resources",
           "label": {
             "zh": "教学资源管理",
             "en": "Teaching Resources"
@@ -100,7 +100,7 @@
           }
         },
         {
-          "id": "section-1-jsxxcx",
+          "id": "faculty-directory",
           "label": {
             "zh": "教师信息查询",
             "en": "Faculty Directory"
@@ -108,7 +108,7 @@
           "url": "https://person.zju.edu.cn/"
         },
         {
-          "id": "section-1-qzzx",
+          "id": "qizhen-online",
           "label": {
             "zh": "启真在线",
             "en": "QiZhen Online"
@@ -120,7 +120,7 @@
           }
         },
         {
-          "id": "section-1-jsgl",
+          "id": "competition-management",
           "label": {
             "zh": "竞赛管理",
             "en": "Competition Management"
@@ -132,7 +132,7 @@
           }
         },
         {
-          "id": "section-1-dwjl",
+          "id": "global-exchange",
           "label": {
             "zh": "对外交流",
             "en": "Global Exchange"
@@ -146,14 +146,14 @@
       ]
     },
     {
-      "id": "section-2",
+      "id": "zju-it-services",
       "title": {
         "zh": "浙大 · 信息化服务",
         "en": "ZJU · IT Services"
       },
       "links": [
         {
-          "id": "section-2-rvpn",
+          "id": "rvpn",
           "label": {
             "zh": "RVPN",
             "en": "RVPN"
@@ -165,7 +165,7 @@
           }
         },
         {
-          "id": "section-2-webvpn",
+          "id": "webvpn",
           "label": {
             "zh": "WebVPN",
             "en": "WebVPN"
@@ -173,7 +173,7 @@
           "url": "https://webvpn.zju.edu.cn/"
         },
         {
-          "id": "section-2-swrz",
+          "id": "network-login",
           "label": {
             "zh": "上网认证",
             "en": "Network Login"
@@ -185,7 +185,7 @@
           }
         },
         {
-          "id": "section-2-zbrj",
+          "id": "licensed-software",
           "label": {
             "zh": "正版软件",
             "en": "Licensed Software"
@@ -193,7 +193,7 @@
           "url": "http://ms.zju.edu.cn/"
         },
         {
-          "id": "section-2-zdyx",
+          "id": "zju-mail",
           "label": {
             "zh": "浙大邮箱",
             "en": "ZJU Mail"
@@ -201,7 +201,7 @@
           "url": "https://zjuem.zju.edu.cn/"
         },
         {
-          "id": "section-2-wfgl",
+          "id": "network-billing",
           "label": {
             "zh": "网费管理",
             "en": "Network Billing"
@@ -209,7 +209,7 @@
           "url": "https://myvpn.zju.edu.cn/"
         },
         {
-          "id": "section-2-zdyp",
+          "id": "zju-drive",
           "label": {
             "zh": "浙大云盘",
             "en": "ZJU Drive"
@@ -217,7 +217,7 @@
           "url": "https://pan.zju.edu.cn/zjusso/"
         },
         {
-          "id": "section-2-zdyq",
+          "id": "zju-yuque",
           "label": {
             "zh": "浙大语雀",
             "en": "ZJU Yuque"
@@ -225,7 +225,7 @@
           "url": "https://yuque.zju.edu.cn/"
         },
         {
-          "id": "section-2-zdbd",
+          "id": "zju-forms",
           "label": {
             "zh": "浙大表单",
             "en": "ZJU Forms"
@@ -233,7 +233,7 @@
           "url": "https://form.zju.edu.cn/"
         },
         {
-          "id": "section-2-zdfwpt",
+          "id": "zju-service-platform",
           "label": {
             "zh": "浙大服务平台",
             "en": "ZJU Service Platform"
@@ -241,7 +241,7 @@
           "url": "https://service.zju.edu.cn/"
         },
         {
-          "id": "section-2-swfww",
+          "id": "administrative-services",
           "label": {
             "zh": "校务服务网",
             "en": "Administrative Services"
@@ -249,7 +249,7 @@
           "url": "https://xwfw.zju.edu.cn/"
         },
         {
-          "id": "section-2-zhfww",
+          "id": "integrated-services",
           "label": {
             "zh": "综合服务网",
             "en": "Integrated Services"
@@ -261,7 +261,7 @@
           }
         },
         {
-          "id": "section-2-xxjszx",
+          "id": "it-center",
           "label": {
             "zh": "信息技术中心",
             "en": "IT Center"
@@ -269,7 +269,7 @@
           "url": "https://itc.zju.edu.cn/main.htm"
         },
         {
-          "id": "section-2-zdkyjx",
+          "id": "zju-open-source-mirror",
           "label": {
             "zh": "浙大开源镜像",
             "en": "ZJU Open Source Mirror"
@@ -277,7 +277,7 @@
           "url": "https://mirrors.zju.edu.cn/"
         },
         {
-          "id": "section-2-jsxxcx",
+          "id": "zju-git",
           "label": {
             "zh": "ZJU Git",
             "en": "ZJU Git"
@@ -291,14 +291,14 @@
       ]
     },
     {
-      "id": "section-3",
+      "id": "zju-campus-services",
       "title": {
         "zh": "浙大 · 其它",
         "en": "ZJU · Campus Services"
       },
       "links": [
         {
-          "id": "section-3-cc98campus",
+          "id": "cc98",
           "label": {
             "zh": "CC98",
             "en": "CC98"
@@ -310,7 +310,7 @@
           }
         },
         {
-          "id": "section-3-nhd",
+          "id": "nexushd",
           "label": {
             "zh": "NexusHD",
             "en": "NexusHD"
@@ -322,7 +322,7 @@
           }
         },
         {
-          "id": "section-3-ddxyq",
+          "id": "duoduo-alumni",
           "label": {
             "zh": "朵朵校友圈",
             "en": "Duoduo Alumni"
@@ -330,7 +330,7 @@
           "url": "https://www.duoduo.link/"
         },
         {
-          "id": "section-3-98webvpn",
+          "id": "cc98-off-campus",
           "label": {
             "zh": "CC98(校外)",
             "en": "CC98 (Off Campus)"
@@ -342,7 +342,7 @@
           }
         },
         {
-          "id": "section-3-eta",
+          "id": "eta",
           "label": {
             "zh": "ETA",
             "en": "ETA"
@@ -354,7 +354,7 @@
           }
         },
         {
-          "id": "section-3-bccx",
+          "id": "shuttle-bus-lookup",
           "label": {
             "zh": "班车查询",
             "en": "Shuttle Bus Lookup"
@@ -362,7 +362,7 @@
           "url": "http://www.life.zju.edu.cn/_web/_apps/lightapp/busQuery/mobile/app/pub/index.html"
         },
         {
-          "id": "section-3-tzzd",
+          "id": "youth-league-portal",
           "label": {
             "zh": "团在浙大",
             "en": "Youth League Portal"
@@ -374,7 +374,7 @@
           }
         },
         {
-          "id": "section-3-jcc",
+          "id": "finance-office",
           "label": {
             "zh": "计财处",
             "en": "Finance Office"
@@ -382,7 +382,7 @@
           "url": "https://cwcx.zju.edu.cn/WFManager/login.jsp"
         },
         {
-          "id": "section-3-jyfw",
+          "id": "career-services",
           "label": {
             "zh": "就业服务",
             "en": "Career Services"
@@ -390,7 +390,7 @@
           "url": "https://www.career.zju.edu.cn/"
         },
         {
-          "id": "section-3-xydt",
+          "id": "campus-map",
           "label": {
             "zh": "校园地图",
             "en": "Campus Map"
@@ -398,7 +398,7 @@
           "url": "https://map.zju.edu.cn"
         },
         {
-          "id": "section-3-bksy",
+          "id": "undergraduate-college",
           "label": {
             "zh": "本科生院",
             "en": "Undergraduate College"
@@ -410,7 +410,7 @@
           }
         },
         {
-          "id": "section-3-jjdh",
+          "id": "emergency-numbers",
           "label": {
             "zh": "紧急电话",
             "en": "Emergency Numbers"
@@ -418,7 +418,7 @@
           "url": "http://mapp.zju.edu.cn/lightapp/jjdh/www/app/home.html"
         },
         {
-          "id": "section-3-xljk",
+          "id": "mental-health-center",
           "label": {
             "zh": "心理健康中心",
             "en": "Mental Health Center"
@@ -426,7 +426,7 @@
           "url": "http://www.xlzx.zju.edu.cn/"
         },
         {
-          "id": "section-3-zdhq",
+          "id": "logistics-services",
           "label": {
             "zh": "浙大后勤",
             "en": "Logistics Services"
@@ -434,7 +434,7 @@
           "url": "https://zulg.zju.edu.cn/"
         },
         {
-          "id": "section-3-jczs",
+          "id": "dining-index",
           "label": {
             "zh": "就餐指数",
             "en": "Dining Index"
@@ -444,14 +444,14 @@
       ]
     },
     {
-      "id": "section-4",
+      "id": "academic-search-check",
       "title": {
         "zh": "学术搜索 · 查重",
         "en": "Academic Search · Check"
       },
       "links": [
         {
-          "id": "section-4-zdtsg",
+          "id": "zju-library",
           "label": {
             "zh": "浙大图书馆",
             "en": "ZJU Library"
@@ -459,7 +459,7 @@
           "url": "https://libweb.zju.edu.cn/"
         },
         {
-          "id": "section-4-qsxsss",
+          "id": "qiushi-scholar-search",
           "label": {
             "zh": "求是学术搜索",
             "en": "Qiushi Scholar Search"
@@ -471,7 +471,7 @@
           }
         },
         {
-          "id": "section-4-zgzw",
+          "id": "cnki",
           "label": {
             "zh": "中国知网",
             "en": "CNKI"
@@ -479,7 +479,7 @@
           "url": "https://www.cnki.net/"
         },
         {
-          "id": "section-4-ggxs",
+          "id": "google-scholar",
           "label": {
             "zh": "谷歌学术",
             "en": "Google Scholar"
@@ -491,7 +491,7 @@
           }
         },
         {
-          "id": "section-4-byxs",
+          "id": "microsoft-academic",
           "label": {
             "zh": "必应学术",
             "en": "Microsoft Academic"
@@ -499,7 +499,7 @@
           "url": "https://cn.bing.com/academic"
         },
         {
-          "id": "section-4-bdxs",
+          "id": "baidu-scholar",
           "label": {
             "zh": "百度学术",
             "en": "Baidu Scholar"
@@ -507,7 +507,7 @@
           "url": "https://xueshu.baidu.com/"
         },
         {
-          "id": "section-4-wpw",
+          "id": "cqvip",
           "label": {
             "zh": "维普网",
             "en": "CQVIP"
@@ -515,7 +515,7 @@
           "url": "https://www.cqvip.com/"
         },
         {
-          "id": "section-4-axs",
+          "id": "iacademic",
           "label": {
             "zh": "爱学术",
             "en": "iAcademic"
@@ -523,7 +523,7 @@
           "url": "https://www.ixueshu.com/"
         },
         {
-          "id": "section-4-wfsj",
+          "id": "wanfang-data",
           "label": {
             "zh": "万方数据",
             "en": "Wanfang Data"
@@ -531,7 +531,7 @@
           "url": "https://www.wanfangdata.com.cn/index.html"
         },
         {
-          "id": "section-4-github",
+          "id": "github",
           "label": {
             "zh": "Github",
             "en": "GitHub"
@@ -543,7 +543,7 @@
           }
         },
         {
-          "id": "section-4-webofscience",
+          "id": "web-of-science",
           "label": {
             "zh": "WOS",
             "en": "Web of Science"
@@ -555,7 +555,7 @@
           }
         },
         {
-          "id": "section-4-scihub",
+          "id": "sci-hub",
           "label": {
             "zh": "Sci-Hub",
             "en": "Sci-Hub"
@@ -569,14 +569,14 @@
       ]
     },
     {
-      "id": "section-5",
+      "id": "utilities",
       "title": {
         "zh": "实用工具",
         "en": "Utilities"
       },
       "links": [
         {
-          "id": "section-5-ygmh",
+          "id": "one-toolbox",
           "label": {
             "zh": "一个木函",
             "en": "One Toolbox"
@@ -584,7 +584,7 @@
           "url": "https://ol.woobx.cn/"
         },
         {
-          "id": "section-5-qqtool",
+          "id": "online-toolbox",
           "label": {
             "zh": "在线工具箱",
             "en": "Online Toolbox"
@@ -592,7 +592,7 @@
           "url": "https://tool.browser.qq.com/"
         },
         {
-          "id": "section-5-tgxz",
+          "id": "music-downloader",
           "label": {
             "zh": "听歌下载",
             "en": "Music Downloader"
@@ -600,7 +600,7 @@
           "url": "http://www.xmsj.org/"
         },
         {
-          "id": "section-5-bdfy",
+          "id": "baidu-translate",
           "label": {
             "zh": "百度翻译",
             "en": "Baidu Translate"
@@ -608,7 +608,7 @@
           "url": "https://fanyi.baidu.com/"
         },
         {
-          "id": "section-5-ggfy",
+          "id": "google-translate",
           "label": {
             "zh": "谷歌翻译",
             "en": "Google Translate"
@@ -620,7 +620,7 @@
           }
         },
         {
-          "id": "section-5-slcfy",
+          "id": "acronym-finder",
           "label": {
             "zh": "缩略词复原",
             "en": "Acronym Finder"
@@ -628,7 +628,7 @@
           "url": "https://lab.magiconch.com/nbnhhsh/"
         },
         {
-          "id": "section-5-dwz",
+          "id": "short-url-tool",
           "label": {
             "zh": "短网址工具",
             "en": "Short URL Tool"
@@ -636,7 +636,7 @@
           "url": "https://sina.lt/"
         },
         {
-          "id": "section-5-QRcodetool",
+          "id": "qr-code-generator",
           "label": {
             "zh": "二维码生成器",
             "en": "QR Code Generator"
@@ -644,7 +644,7 @@
           "url": "https://cli.im/text"
         },
         {
-          "id": "section-5-wjkt",
+          "id": "file-drop",
           "label": {
             "zh": "文件空投",
             "en": "File Drop"
@@ -652,7 +652,7 @@
           "url": "https://airportal.cn/"
         },
         {
-          "id": "section-5-wjgszh",
+          "id": "file-converter",
           "label": {
             "zh": "文件格式转换",
             "en": "File Converter"
@@ -664,7 +664,7 @@
           }
         },
         {
-          "id": "section-5-pdftool",
+          "id": "pdf-toolbox",
           "label": {
             "zh": "PDF工具箱",
             "en": "PDF Toolbox"
@@ -672,7 +672,7 @@
           "url": "https://www.ilovepdf.com/zh-cn"
         },
         {
-          "id": "section-5-imgedit",
+          "id": "online-image-editor",
           "label": {
             "zh": "在线图片编辑",
             "en": "Online Image Editor"
@@ -682,14 +682,14 @@
       ]
     },
     {
-      "id": "section-6",
+      "id": "study-media",
       "title": {
         "zh": "学习 · 影视",
         "en": "Study · Media"
       },
       "links": [
         {
-          "id": "section-6-mooc",
+          "id": "mooc",
           "label": {
             "zh": "MOOC",
             "en": "MOOC"
@@ -697,7 +697,7 @@
           "url": "https://www.icourse163.org/"
         },
         {
-          "id": "section-6-zhs",
+          "id": "zhihuishu",
           "label": {
             "zh": "智慧树",
             "en": "Zhihuishu"
@@ -705,7 +705,7 @@
           "url": "https://www.zhihuishu.com/"
         },
         {
-          "id": "section-6-xxqg",
+          "id": "study-xi",
           "label": {
             "zh": "学习强国",
             "en": "Study Xi"
@@ -713,7 +713,7 @@
           "url": "https://www.xuexi.cn/"
         },
         {
-          "id": "section-6-bilibili",
+          "id": "bilibili",
           "label": {
             "zh": "Bilibili",
             "en": "Bilibili"
@@ -721,7 +721,7 @@
           "url": "https://www.bilibili.com/"
         },
         {
-          "id": "section-6-aqy",
+          "id": "iqiyi",
           "label": {
             "zh": "爱奇艺",
             "en": "iQIYI"
@@ -729,7 +729,7 @@
           "url": "https://www.iqiyi.com/"
         },
         {
-          "id": "section-6-txsp",
+          "id": "tencent-video",
           "label": {
             "zh": "腾讯视频",
             "en": "Tencent Video"
@@ -737,7 +737,7 @@
           "url": "https://v.qq.com/"
         },
         {
-          "id": "section-6-yk",
+          "id": "youku",
           "label": {
             "zh": "优酷",
             "en": "Youku"
@@ -745,7 +745,7 @@
           "url": "https://www.youku.com/"
         },
         {
-          "id": "section-6-mgtv",
+          "id": "mango-tv",
           "label": {
             "zh": "芒果TV",
             "en": "Mango TV"
@@ -753,7 +753,7 @@
           "url": "https://www.mgtv.com/"
         },
         {
-          "id": "section-6-ysw",
+          "id": "cctv",
           "label": {
             "zh": "CCTV",
             "en": "CCTV"
@@ -761,7 +761,7 @@
           "url": "https://tv.cctv.com/"
         },
         {
-          "id": "section-6-yk-2",
+          "id": "huya-live",
           "label": {
             "zh": "虎牙直播",
             "en": "Huya Live"
@@ -769,7 +769,7 @@
           "url": "https://www.huya.com/"
         },
         {
-          "id": "section-6-mgtv-2",
+          "id": "douyu-live",
           "label": {
             "zh": "斗鱼直播",
             "en": "Douyu Live"
@@ -777,7 +777,7 @@
           "url": "https://www.douyu.com/"
         },
         {
-          "id": "section-6-ysw-2",
+          "id": "penguin-sports",
           "label": {
             "zh": "企鹅体育",
             "en": "Penguin Sports"
@@ -787,14 +787,14 @@
       ]
     },
     {
-      "id": "section-7",
+      "id": "utilities-2",
       "title": {
         "zh": "实用工具",
         "en": "Utilities"
       },
       "links": [
         {
-          "id": "section-7-txwd",
+          "id": "tencent-docs",
           "label": {
             "zh": "腾讯文档",
             "en": "Tencent Docs"
@@ -802,7 +802,7 @@
           "url": "https://docs.qq.com/desktop/"
         },
         {
-          "id": "section-7-bdwk",
+          "id": "baidu-library",
           "label": {
             "zh": "百度文库",
             "en": "Baidu Library"
@@ -810,7 +810,7 @@
           "url": "https://wenku.baidu.com/"
         },
         {
-          "id": "section-7-xiumi",
+          "id": "xiumi",
           "label": {
             "zh": "秀米",
             "en": "Xiumi"
@@ -818,7 +818,7 @@
           "url": "https://xiumi.us/"
         },
         {
-          "id": "section-7-wolfram",
+          "id": "wolfram",
           "label": {
             "zh": "Wolfram",
             "en": "Wolfram"
@@ -826,7 +826,7 @@
           "url": "https://www.wolframalpha.com/"
         },
         {
-          "id": "section-7-myscript",
+          "id": "myscript",
           "label": {
             "zh": "Myscript",
             "en": "MyScript"
@@ -834,7 +834,7 @@
           "url": "https://webdemo.myscript.com/"
         },
         {
-          "id": "section-7-geogebra",
+          "id": "geogebra",
           "label": {
             "zh": "Geogebra",
             "en": "GeoGebra"
@@ -842,7 +842,7 @@
           "url": "https://www.geogebra.org/"
         },
         {
-          "id": "section-7-wjx",
+          "id": "wenjuanxing",
           "label": {
             "zh": "问卷星",
             "en": "Wenjuanxing"
@@ -850,7 +850,7 @@
           "url": "https://www.wjx.cn/"
         },
         {
-          "id": "section-7-flvdl",
+          "id": "video-downloader",
           "label": {
             "zh": "视频下载",
             "en": "Video Downloader"
@@ -858,7 +858,7 @@
           "url": "https://snapany.com/zh/bilibili"
         },
         {
-          "id": "section-7-zzgj",
+          "id": "webmaster-tools",
           "label": {
             "zh": "站长工具",
             "en": "Webmaster Tools"
@@ -868,14 +868,14 @@
       ]
     },
     {
-      "id": "section-8",
+      "id": "social-entertainment",
       "title": {
         "zh": "社交 · 娱乐",
         "en": "Social · Entertainment"
       },
       "links": [
         {
-          "id": "section-8-zhihu",
+          "id": "zhihu",
           "label": {
             "zh": "知乎",
             "en": "Zhihu"
@@ -883,7 +883,7 @@
           "url": "https://www.zhihu.com/hot"
         },
         {
-          "id": "section-8-db",
+          "id": "douban",
           "label": {
             "zh": "豆瓣",
             "en": "Douban"
@@ -891,7 +891,7 @@
           "url": "https://www.douban.com/"
         },
         {
-          "id": "section-8-nga",
+          "id": "nga",
           "label": {
             "zh": "NGA",
             "en": "NGA"
@@ -899,7 +899,7 @@
           "url": "https://bbs.nga.cn/"
         },
         {
-          "id": "section-8-wbrs",
+          "id": "weibo-hot-search",
           "label": {
             "zh": "微博热搜",
             "en": "Weibo Hot Search"
@@ -907,7 +907,7 @@
           "url": "https://s.weibo.com/top/summary"
         },
         {
-          "id": "section-8-txty",
+          "id": "tencent-sports",
           "label": {
             "zh": "腾讯体育",
             "en": "Tencent Sports"
@@ -915,7 +915,7 @@
           "url": "https://sports.qq.com/"
         },
         {
-          "id": "section-8-hpw",
+          "id": "hupu",
           "label": {
             "zh": "虎扑网",
             "en": "Hupu"
@@ -923,7 +923,7 @@
           "url": "https://www.hupu.com/"
         },
         {
-          "id": "section-8-Pixivic",
+          "id": "pixivic",
           "label": {
             "zh": "Pixivic",
             "en": "Pixivic"
@@ -935,7 +935,7 @@
           }
         },
         {
-          "id": "section-8-jd",
+          "id": "jd-com",
           "label": {
             "zh": "京东商城",
             "en": "JD.com"
@@ -943,7 +943,7 @@
           "url": "https://www.jd.com/"
         },
         {
-          "id": "section-8-taobao",
+          "id": "taobao",
           "label": {
             "zh": "淘宝网",
             "en": "Taobao"
@@ -953,14 +953,14 @@
       ]
     },
     {
-      "id": "section-9",
+      "id": "misc-about",
       "title": {
         "zh": "其它 · 关于本站",
         "en": "Misc · About"
       },
       "links": [
         {
-          "id": "section-9-wlcs",
+          "id": "speed-test",
           "label": {
             "zh": "网络测速",
             "en": "Speed Test"
@@ -968,7 +968,7 @@
           "url": "https://wangsuceshi.bmcx.com/"
         },
         {
-          "id": "section-9-sshb",
+          "id": "flight-tracker",
           "label": {
             "zh": "实时航班",
             "en": "Flight Tracker"
@@ -976,7 +976,7 @@
           "url": "https://zh.flightaware.com/live/"
         },
         {
-          "id": "section-9-zxbdsm",
+          "id": "online-virus-scan",
           "label": {
             "zh": "在线病毒扫描",
             "en": "Online Virus Scan"
@@ -984,7 +984,7 @@
           "url": "https://www.virscan.org/"
         },
         {
-          "id": "section-9-zdxl",
+          "id": "zju-calendar",
           "label": {
             "zh": "浙大校历",
             "en": "ZJU Calendar"
@@ -992,7 +992,7 @@
           "url": "https://zjuers.com/banner/浙江大学2025-2026学年校历.pdf"
         },
         {
-          "id": "section-9-about",
+          "id": "campus-network-speed-test",
           "label": {
             "zh": "校网测速",
             "en": "Campus Network Speed Test"
@@ -1004,7 +1004,7 @@
           }
         },
         {
-          "id": "section-9-ssyqsm",
+          "id": "zju-yellow-pages",
           "label": {
             "zh": "浙大黄页",
             "en": "ZJU Yellow Pages"
@@ -1016,7 +1016,7 @@
           }
         },
         {
-          "id": "section-9-ssyqsm-2",
+          "id": "search-engine-notes",
           "label": {
             "zh": "搜索引擎说明",
             "en": "Search Engine Notes"
@@ -1028,7 +1028,7 @@
           }
         },
         {
-          "id": "section-9-about-2",
+          "id": "about-and-feedback",
           "label": {
             "zh": "关于本站&反馈",
             "en": "About & Feedback"
@@ -1036,7 +1036,7 @@
           "url": "https://zjuers.com/about"
         },
         {
-          "id": "section-9-blackmode",
+          "id": "dark-mode",
           "label": {
             "zh": "# 深色模式 #",
             "en": "# Dark Mode #"

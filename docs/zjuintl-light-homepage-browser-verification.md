@@ -26,7 +26,7 @@ Playwright validation should keep these product decisions stable:
 ## Current executable coverage
 - Browser tests live in `tests/homepage.e2e.spec.ts`.
 - Local preview/dev entrypoints come from `bun run dev` and `bun run preview`.
-- The app always loads the shipped config assembled from `src/content/config/site.json` and `src/content/config/links.json`.
+- The app always loads the shipped config assembled from `src/content/config/site.json`, `src/content/config/search-engines.json`, and `src/content/config/links.json`.
 
 ## Recommended verification sequence
 1. `bun run lint`

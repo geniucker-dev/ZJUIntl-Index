@@ -17,7 +17,6 @@ export function validateSiteData(data: unknown): asserts data is SiteData {
 
   assertUniqueIds(siteData.searchEngines.map((engine) => engine.id), 'search engine ids')
   assertUniqueIds(siteData.sections.map((section) => section.id), 'section ids')
-  assertUniqueIds(siteData.utility.map((item) => item.kind), 'utility kinds')
 
   siteData.searchEngines.forEach((engine) => {
     if (!engine.template.includes('{query}')) {
@@ -33,8 +32,15 @@ export function validateSiteData(data: unknown): asserts data is SiteData {
     })
   })
 
-  siteData.about.links?.forEach((link) => {
-    assertUrl(link.url, `about link ${link.id}`)
+  siteData.about.blocks.forEach((block, index) => {
+    if (block.type === 'link') {
+      assertUrl(block.url, `about link ${block.id}`)
+      return
+    }
+
+    if (block.type !== 'paragraph') {
+      throw new Error(`Invalid site data: about block ${index} has an invalid type`)
+    }
   })
 }
 

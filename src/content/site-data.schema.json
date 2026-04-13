@@ -4,7 +4,7 @@
   "title": "ZJUers-aligned homepage site data",
   "type": "object",
   "additionalProperties": false,
-  "required": ["site", "about", "searchEngines", "utility", "sections"],
+  "required": ["site", "about", "searchEngines", "sections"],
   "$defs": {
     "localizedText": {
       "type": "object",
@@ -32,23 +32,37 @@
         "help": { "$ref": "#/$defs/localizedText" }
       }
     },
-    "utilityControl": {
+    "aboutParagraphBlock": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "label", "ariaLabel"],
+      "required": ["type", "content"],
       "properties": {
-        "kind": {
+        "type": { "const": "paragraph" },
+        "content": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "aboutLinkBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "label", "url"],
+      "properties": {
+        "type": { "const": "link" },
+        "id": {
           "type": "string",
-          "enum": ["about", "localeToggle", "themeToggle"]
+          "pattern": "^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$"
         },
         "label": { "$ref": "#/$defs/localizedText" },
-        "ariaLabel": { "$ref": "#/$defs/localizedText" },
-        "hash": {
+        "url": {
           "type": "string",
-          "pattern": "^#[a-z0-9-]+$"
-        },
-        "help": { "$ref": "#/$defs/localizedText" }
+          "pattern": "^(https?:\\/\\/|mailto:).+"
+        }
       }
+    },
+    "aboutBlock": {
+      "oneOf": [
+        { "$ref": "#/$defs/aboutParagraphBlock" },
+        { "$ref": "#/$defs/aboutLinkBlock" }
+      ]
     },
     "searchEngine": {
       "type": "object",
@@ -125,18 +139,13 @@
     "about": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "body"],
+      "required": ["title", "blocks"],
       "properties": {
         "title": { "$ref": "#/$defs/localizedText" },
-        "body": {
+        "blocks": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/localizedText" }
-        },
-        "feedback": { "$ref": "#/$defs/localizedText" },
-        "links": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/localizedUrlLink" }
+          "items": { "$ref": "#/$defs/aboutBlock" }
         }
       }
     },
@@ -144,11 +153,6 @@
       "type": "array",
       "minItems": 2,
       "items": { "$ref": "#/$defs/searchEngine" }
-    },
-    "utility": {
-      "type": "array",
-      "minItems": 3,
-      "items": { "$ref": "#/$defs/utilityControl" }
     },
     "sections": {
       "type": "array",
