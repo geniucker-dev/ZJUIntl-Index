@@ -57,5 +57,8 @@
   - collapsed or unreadable link grids
 
 ## Commit Notes
-- Use intent-first commit messages
+- Use **Conventional Commits** for the subject line, following `type(scope): description` when scope helps
+- Prefer types from the spec such as `feat`, `fix`, `docs`, `refactor`, `test`, `build`, and `chore`
+- Keep the subject imperative and concise
+- If extra context is useful, put it in the body after a blank line
 - Lore-style trailers are preferred when useful: `Constraint:`, `Rejected:`, `Confidence:`, `Scope-risk:`, `Tested:`, `Not-tested:`

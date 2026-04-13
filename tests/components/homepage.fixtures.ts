@@ -1,20 +1,20 @@
-import { denseFixture, reducedFixture } from '../../src/content'
+import { siteData } from '../../src/content'
 import { buildHomepageModel } from '../../src/components/homepage/model'
 
-export const denseHomepageFixture = buildHomepageModel({
-  data: denseFixture,
+export const homepageFixture = buildHomepageModel({
+  data: siteData,
   locale: 'en',
   theme: 'light',
   query: 'campus portal',
-  selectedEngineId: denseFixture.searchEngines[2].id,
+  selectedEngineId: siteData.searchEngines[2].id,
   isAboutOpen: false,
 })
 
-export const reducedHomepageFixture = buildHomepageModel({
-  data: reducedFixture,
+export const homepageFixtureEmptyQuery = buildHomepageModel({
+  data: siteData,
   locale: 'en',
   theme: 'light',
   query: '',
-  selectedEngineId: reducedFixture.searchEngines[0].id,
+  selectedEngineId: siteData.searchEngines[0].id,
   isAboutOpen: false,
 })

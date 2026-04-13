@@ -34,8 +34,8 @@ test('homepage major flows work', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible()
 })
 
-test('dense fixture remains coherent and empty search keeps focus', async ({ page }) => {
-  await page.goto('/?fixture=dense')
+test('site data remains coherent and empty search keeps focus', async ({ page }) => {
+  await page.goto('/')
   await expect(page.getByRole('link', { name: '学在浙大' })).toBeVisible()
 
   const searchbox = page.getByRole('searchbox')

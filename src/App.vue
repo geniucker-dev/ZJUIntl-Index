@@ -13,7 +13,7 @@ type SearchPanelExpose = {
   focusInput: () => void
 }
 
-const { data } = loadSiteData()
+const data = loadSiteData()
 const { locale, toggleLocale } = useLocale()
 const { theme, toggleTheme } = useTheme()
 const { isOpen, open, close } = useAboutHash(

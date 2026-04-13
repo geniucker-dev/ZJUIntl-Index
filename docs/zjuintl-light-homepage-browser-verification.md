@@ -6,8 +6,8 @@ This repository now ships a runnable Vue 3 + Vite + TypeScript homepage with bun
 Playwright validation should keep these product decisions stable:
 
 1. **Layout density**
-   - Dense seed content should stay close to `https://zjuers.com/` in section count and link density.
-   - The current seed data mirrors zjuers content; it is not yet International Campus-specific.
+   - Seed content should stay close to `https://zjuers.com/` in section count and link density.
+   - The current shipped data mirrors zjuers content; it is not yet International Campus-specific.
 2. **Top-right utility controls**
    - About, locale, and theme controls stay in the top-right.
    - Theme is an in-page toggle, not a separate dark-mode page.
@@ -26,7 +26,7 @@ Playwright validation should keep these product decisions stable:
 ## Current executable coverage
 - Browser tests live in `tests/homepage.e2e.spec.ts`.
 - Local preview/dev entrypoints come from `bun run dev` and `bun run preview`.
-- Fixture switching uses `?fixture=dense` and `?fixture=reduced`.
+- The app always loads the shipped config assembled from `src/content/config/site.json` and `src/content/config/links.json`.
 
 ## Recommended verification sequence
 1. `bun run lint`

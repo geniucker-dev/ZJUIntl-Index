@@ -4,19 +4,18 @@ Use this checklist for final regression passes on the shipped app.
 
 ## Preconditions
 - `bun.lock` is present and the repo uses bun-only commands.
-- Dense and reduced fixtures are selectable.
 - JSON Schema validation is exercised through `tests/schema.spec.ts`.
 
 ## Green-path verification sequence
 1. **Schema and domain validation**
    - Run `bun run test`.
-   - Confirm invalid fixtures still fail in `tests/schema.spec.ts`.
+   - Confirm invalid site-data mutations still fail in `tests/schema.spec.ts`.
 2. **Lint and type safety**
    - Run `bun run lint`.
    - Run `bun run build` to cover `vue-tsc --noEmit` plus static bundling.
 3. **Browser automation**
    - Run `NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost bun run test:e2e`.
-   - Verify theme persistence, locale switching, about dialog flows, dense-fixture coherence, and empty-search focus retention.
+   - Verify theme persistence, locale switching, about dialog flows, content coherence, and empty-search focus retention.
 4. **Manual browser inspection**
    - Open the local site in a real browser.
    - Compare overall section/link density against `https://zjuers.com/`.
