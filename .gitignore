@@ -1,0 +1,10 @@
+.omx/
+.playwright-cli/
+.playwright-mcp/
+node_modules/
+dist/
+test-results/
+playwright-report/
+output/
+*.log
+.DS_Store

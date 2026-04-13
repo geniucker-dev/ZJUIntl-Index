@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zjuintl.example/schema/site-data.schema.json",
+  "title": "ZJUers-aligned homepage site data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["site", "about", "searchEngines", "utility", "sections"],
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      }
+    },
+    "localizedUrlLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$"
+        },
+        "label": { "$ref": "#/$defs/localizedText" },
+        "url": {
+          "type": "string",
+          "pattern": "^(https?:\\/\\/|mailto:).+"
+        },
+        "help": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "utilityControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label", "ariaLabel"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["about", "localeToggle", "themeToggle"]
+        },
+        "label": { "$ref": "#/$defs/localizedText" },
+        "ariaLabel": { "$ref": "#/$defs/localizedText" },
+        "hash": {
+          "type": "string",
+          "pattern": "^#[a-z0-9-]+$"
+        },
+        "help": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "searchEngine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "template", "iconUrl"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$"
+        },
+        "label": { "$ref": "#/$defs/localizedText" },
+        "template": {
+          "type": "string",
+          "pattern": "^https?://.+"
+        },
+        "iconUrl": {
+          "type": "string",
+          "pattern": "^(https?://|/|\\./|\\.\\./|data:image/).+"
+        }
+      }
+    },
+    "sectionLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$"
+        },
+        "label": { "$ref": "#/$defs/localizedText" },
+        "url": {
+          "type": "string",
+          "pattern": "^(https?:\\/\\/|mailto:).+"
+        },
+        "help": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "links"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$"
+        },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "links": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/sectionLink" }
+        }
+      }
+    }
+  },
+  "properties": {
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "subtitle", "footer"],
+      "properties": {
+        "title": { "$ref": "#/$defs/localizedText" },
+        "subtitle": { "$ref": "#/$defs/localizedText" },
+        "footer": { "$ref": "#/$defs/localizedText" },
+        "spotlight": { "$ref": "#/$defs/localizedUrlLink" },
+        "spotlights": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/localizedUrlLink" },
+          "minItems": 1
+        }
+      }
+    },
+    "about": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "body"],
+      "properties": {
+        "title": { "$ref": "#/$defs/localizedText" },
+        "body": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/localizedText" }
+        },
+        "feedback": { "$ref": "#/$defs/localizedText" },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/localizedUrlLink" }
+        }
+      }
+    },
+    "searchEngines": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/searchEngine" }
+    },
+    "utility": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/utilityControl" }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/section" }
+    }
+  }
+}
