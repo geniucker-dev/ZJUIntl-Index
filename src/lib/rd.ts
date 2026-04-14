@@ -1,6 +1,7 @@
+import { AES, CFB, Hex, NoPadding, Utf8 } from 'crypto-es'
+
 export type RdMode = 0 | 1 | 2 | 3
 export type RdHideMode = 0 | 1 | 2
-export type RdUrlKind = 'direct' | 'webvpn'
 export type RdStatusTone = 'idle' | 'loading' | 'success' | 'fail' | 'info'
 
 export interface RdQuery {
@@ -15,17 +16,20 @@ export interface RdQuery {
 
 export interface RdUrlResolution {
   isValid: boolean
-  kind?: RdUrlKind
   inputUrl: string
   directUrl?: string
   webvpnUrl?: string
-  originalLabelKey?: 'target' | 'processed'
   error?: string
 }
 
 export interface RdStatusItem {
   tone: RdStatusTone
   text: string
+}
+
+export interface RdLocalizedText {
+  zh: string
+  en: string
 }
 
 export interface RdDetectionSummary {
@@ -40,52 +44,14 @@ export interface RdDetectionSummary {
   completed: boolean
 }
 
-type CryptoWordArray = {
-  toString(encoder?: unknown): string
-}
-
-type CryptoJSGlobal = {
-  AES: {
-    encrypt(
-      message: string,
-      key: unknown,
-      options: Record<string, unknown>
-    ): { ciphertext: CryptoWordArray }
-    decrypt(
-      payload: { ciphertext: unknown },
-      key: unknown,
-      options: Record<string, unknown>
-    ): { toString(encoder: unknown): string }
-  }
-  enc: {
-    Utf8: {
-      parse(value: string): unknown
-      stringify?(value: unknown): string
-    }
-    Hex: {
-      parse(value: string): unknown
-      stringify?(value: unknown): string
-    }
-  }
-  mode: {
-    CFB: unknown
-  }
-  pad: {
-    NoPadding: unknown
-  }
-}
-
 const DEFAULT_MODE: RdMode = 0
 const DEFAULT_TIME1 = 1
 const DEFAULT_TIME2 = 3
-const DEFAULT_HIDE: RdHideMode = 0
+const DEFAULT_HIDE: RdHideMode = 2
 const WEBVPN_HOST = 'webvpn.zju.edu.cn'
 const WEBVPN_SECRET = 'wrdvpnisthebest!'
-const CRYPTO_SCRIPT_SRC = '/vendor/crypto-js.min.js'
 const CAMPUS_API_URL = 'https://mirrors.zju.edu.cn/api/is_campus_network'
 const CAMPUS_IMAGE_PROBE_URL = 'https://www.cc98.org/static/images/98LOGO.ico'
-
-let cryptoJsPromise: Promise<CryptoJSGlobal> | null = null
 
 function toInt(value: string | null): number | null {
   if (value === null || value.trim() === '') return null
@@ -114,12 +80,12 @@ export function parseRdQuery(search = window.location.search, path = window.loca
     mode: mode === 0 || mode === 1 || mode === 2 || mode === 3 ? mode : DEFAULT_MODE,
     time1: time1 && time1 > 0 ? time1 : DEFAULT_TIME1,
     time2: time2 && time2 > 0 ? time2 : DEFAULT_TIME2,
-    hide: hide === null || hide === 0 ? DEFAULT_HIDE : hide === 1 ? 1 : 2,
+    hide: hide === null ? DEFAULT_HIDE : hide === 0 ? 0 : hide === 1 ? 1 : 2,
   }
 }
 
 export function isRdPath(path = window.location.pathname): boolean {
-  return path === '/rd' || path.startsWith('/rd/')
+  return path === '/rd'
 }
 
 export function isWebVpnUrl(url: string): boolean {
@@ -135,50 +101,9 @@ export function isValidHttpUrl(url: string): boolean {
   }
 }
 
-function hexFromUtf8(crypto: CryptoJSGlobal, value: string): string {
-  const parsed = crypto.enc.Utf8.parse(value) as CryptoWordArray
+function hexFromUtf8(value: string): string {
+  const parsed = Utf8.parse(value)
   return parsed.toString()
-}
-
-async function getCryptoJs(): Promise<CryptoJSGlobal> {
-  if (typeof window === 'undefined') {
-    throw new Error('CryptoJS is only available in the browser')
-  }
-
-  const existing = (window as Window & { CryptoJS?: CryptoJSGlobal }).CryptoJS
-  if (existing) return existing
-
-  if (!cryptoJsPromise) {
-    cryptoJsPromise = new Promise<CryptoJSGlobal>((resolve, reject) => {
-      const found = document.querySelector<HTMLScriptElement>('script[data-rd-crypto="true"]')
-      if (found) {
-        found.addEventListener('load', () => {
-          const loaded = (window as Window & { CryptoJS?: CryptoJSGlobal }).CryptoJS
-          if (loaded) resolve(loaded)
-          else reject(new Error('CryptoJS loaded without global export'))
-        }, { once: true })
-        found.addEventListener('error', () => reject(new Error('Failed to load CryptoJS')), { once: true })
-        return
-      }
-
-      const script = document.createElement('script')
-      script.async = true
-      script.src = CRYPTO_SCRIPT_SRC
-      script.dataset.rdCrypto = 'true'
-      script.onload = () => {
-        const loaded = (window as Window & { CryptoJS?: CryptoJSGlobal }).CryptoJS
-        if (loaded) resolve(loaded)
-        else reject(new Error('CryptoJS loaded without global export'))
-      }
-      script.onerror = () => reject(new Error('Failed to load CryptoJS'))
-      document.head.appendChild(script)
-    }).catch((error) => {
-      cryptoJsPromise = null
-      throw error
-    })
-  }
-
-  return cryptoJsPromise
 }
 
 function splitWebVpnProtocol(segment: string): { protocol: 'http' | 'https'; port: string } {
@@ -187,8 +112,13 @@ function splitWebVpnProtocol(segment: string): { protocol: 'http' | 'https'; por
     throw new Error(`Unsupported WebVPN protocol segment: ${segment}`)
   }
 
+  const protocol = match[1]
+  if (protocol !== 'http' && protocol !== 'https') {
+    throw new Error(`Unsupported WebVPN protocol segment: ${segment}`)
+  }
+
   return {
-    protocol: match[1].toLowerCase() as 'http' | 'https',
+    protocol,
     port: match[2] ? `:${match[2]}` : '',
   }
 }
@@ -214,33 +144,34 @@ function parseDirectUrl(url: string): {
 }
 
 async function encryptHostname(hostname: string): Promise<string> {
-  const crypto = await getCryptoJs()
-  const key = crypto.enc.Utf8.parse(WEBVPN_SECRET)
-  const iv = crypto.enc.Utf8.parse(WEBVPN_SECRET)
-
-  return crypto.AES.encrypt(hostname, key, {
+  const key = Utf8.parse(WEBVPN_SECRET)
+  const iv = Utf8.parse(WEBVPN_SECRET)
+  const encrypted = AES.encrypt(hostname, key, {
     iv,
-    mode: crypto.mode.CFB,
-    padding: crypto.pad.NoPadding,
-    segmentSize: 128,
-  }).ciphertext.toString()
+    mode: CFB,
+    padding: NoPadding,
+  })
+
+  if (!encrypted.ciphertext) {
+    throw new Error('WebVPN hostname encryption failed')
+  }
+
+  return encrypted.ciphertext.toString()
 }
 
 async function decryptHostname(cipherHex: string): Promise<string> {
-  const crypto = await getCryptoJs()
-  const key = crypto.enc.Utf8.parse(WEBVPN_SECRET)
-  const iv = crypto.enc.Utf8.parse(WEBVPN_SECRET)
+  const key = Utf8.parse(WEBVPN_SECRET)
+  const iv = Utf8.parse(WEBVPN_SECRET)
 
-  return crypto.AES.decrypt(
-    { ciphertext: crypto.enc.Hex.parse(cipherHex) },
+  return AES.decrypt(
+    { ciphertext: Hex.parse(cipherHex) },
     key,
     {
       iv,
-      mode: crypto.mode.CFB,
-      padding: crypto.pad.NoPadding,
-      segmentSize: 128,
+      mode: CFB,
+      padding: NoPadding,
     }
-  ).toString(crypto.enc.Utf8)
+  ).toString(Utf8)
 }
 
 export async function toWebVpnUrl(url: string): Promise<string> {
@@ -251,7 +182,7 @@ export async function toWebVpnUrl(url: string): Promise<string> {
 
   const { protocol, hostname, port, path } = parseDirectUrl(normalized)
   const cipher = await encryptHostname(hostname)
-  const ivHex = hexFromUtf8(await getCryptoJs(), WEBVPN_SECRET)
+  const ivHex = hexFromUtf8(WEBVPN_SECRET)
   const protocolSegment = `${protocol}${port ? `-${port.slice(1)}` : ''}`
   const pathSuffix = path ? `/${path}` : ''
 
@@ -265,30 +196,38 @@ export async function fromWebVpnUrl(url: string): Promise<string> {
   }
 
   const parsed = new URL(normalized)
-  const segments = parsed.pathname.split('/').filter(Boolean)
-  if (segments.length < 2) {
+  const segments = parsed.pathname.split('/')
+  if (segments.length < 3 || !segments[1] || !segments[2]) {
     throw new Error(`Invalid WebVPN path: ${parsed.pathname}`)
   }
 
-  const { protocol, port } = splitWebVpnProtocol(segments[0])
-  const encrypted = segments[1]
+  const { protocol, port } = splitWebVpnProtocol(segments[1])
+  const encrypted = segments[2]
   if (encrypted.length < 32) {
     throw new Error('Encrypted WebVPN hostname is too short')
   }
 
   const ivHex = encrypted.slice(0, 32)
   const cipherHex = encrypted.slice(32)
-  const crypto = await getCryptoJs()
-  const defaultIvHex = hexFromUtf8(crypto, WEBVPN_SECRET)
+  const defaultIvHex = hexFromUtf8(WEBVPN_SECRET)
   if (ivHex !== defaultIvHex) {
     console.warn('Unexpected WebVPN IV detected; continuing with the standard IV')
   }
 
   const hostname = await decryptHostname(cipherHex)
-  const restPath = segments.slice(2).join('/')
+  const restPath = segments.slice(3).join('/')
   const suffix = restPath ? `/${restPath}` : ''
+  const hash = stripWebVpnWrapperHash(parsed.hash)
 
-  return `${protocol}://${hostname}${port}${suffix}`
+  return `${protocol}://${hostname}${port}${suffix}${parsed.search}${hash}`
+}
+
+function stripWebVpnWrapperHash(hash: string): string {
+  if (!hash) return ''
+
+  const value = hash.slice(1)
+  const parts = value.split('&').filter((part) => part && !part.startsWith('wrdrecordvisit='))
+  return parts.length > 0 ? `#${parts.join('&')}` : ''
 }
 
 export async function resolveRdUrls(url: string): Promise<RdUrlResolution> {
@@ -309,27 +248,40 @@ export async function resolveRdUrls(url: string): Promise<RdUrlResolution> {
     }
   }
 
-  try {
-    if (isWebVpnUrl(normalized)) {
+  if (isWebVpnUrl(normalized)) {
+    try {
       const directUrl = await fromWebVpnUrl(normalized)
       return {
         isValid: true,
-        kind: 'webvpn',
         inputUrl: normalized,
         directUrl,
         webvpnUrl: normalized,
-        originalLabelKey: 'processed',
+      }
+    } catch (error) {
+      return {
+        isValid: true,
+        inputUrl: normalized,
+        webvpnUrl: normalized,
+        error: error instanceof Error ? error.message : 'url-processing-failed',
       }
     }
+  }
 
-    const webvpnUrl = await toWebVpnUrl(normalized)
+  try {
+    let webvpnUrl: string | undefined
+    let conversionError: string | undefined
+    try {
+      webvpnUrl = await toWebVpnUrl(normalized)
+    } catch (error) {
+      conversionError = error instanceof Error ? error.message : 'url-processing-failed'
+    }
+
     return {
       isValid: true,
-      kind: 'direct',
       inputUrl: normalized,
       directUrl: normalized,
       webvpnUrl,
-      originalLabelKey: 'target',
+      error: conversionError,
     }
   } catch (error) {
     return {
@@ -354,7 +306,7 @@ export function getCountdownSeconds(mode: RdMode, query: Pick<RdQuery, 'time1' |
   return isCampusNetwork ? query.time1 : query.time2
 }
 
-export async function detectCampusApi(signal?: AbortSignal): Promise<{ ok: boolean; text: string; isCampus: boolean }> {
+export async function detectCampusApi(signal?: AbortSignal): Promise<{ ok: boolean; text: RdLocalizedText; isCampus: boolean }> {
   const controller = new AbortController()
   const timeoutId = window.setTimeout(() => controller.abort(), 3000)
   const forwardAbort = () => controller.abort()
@@ -369,11 +321,32 @@ export async function detectCampusApi(signal?: AbortSignal): Promise<{ ok: boole
     const text = (await response.text()).trim()
     const code = Number.parseInt(text, 10)
     if (code === 1 || code === 2) {
-      return { ok: true, text: `校园网 ${code === 1 ? 'IPv4' : 'IPv6'}`, isCampus: true }
+      return {
+        ok: true,
+        text: {
+          zh: `校园网 ${code === 1 ? 'IPv4' : 'IPv6'}`,
+          en: `Campus network ${code === 1 ? 'IPv4' : 'IPv6'}`,
+        },
+        isCampus: true,
+      }
     }
-    return { ok: false, text: '非校园网', isCampus: false }
+    return {
+      ok: false,
+      text: {
+        zh: '非校园网',
+        en: 'Off campus',
+      },
+      isCampus: false,
+    }
   } catch {
-    return { ok: false, text: '检测失败', isCampus: false }
+    return {
+      ok: false,
+      text: {
+        zh: '检测失败',
+        en: 'Detection failed',
+      },
+      isCampus: false,
+    }
   } finally {
     window.clearTimeout(timeoutId)
     signal?.removeEventListener('abort', forwardAbort)

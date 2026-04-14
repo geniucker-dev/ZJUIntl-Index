@@ -4,7 +4,8 @@ import {
   detectLocale,
   getCountdownSeconds,
   getCountdownTarget,
-  isRdPath,
+  isValidHttpUrl,
+  isWebVpnUrl,
   parseRdQuery,
   probeCampusImage,
   resolveRdUrls,
@@ -14,17 +15,14 @@ import {
   type RdStatusItem,
   type RdUrlResolution,
 } from '../lib/rd'
+import { subscribeToLocationChanges } from '../lib/navigation'
 
 type Locale = 'zh' | 'en'
 
 type MessageDict = Record<Locale, string>
 
 const copyFeedbackTimerMs = 1600
-const routeWarning: MessageDict = {
-  zh: '当前组件设计给 /rd 页面使用。',
-  en: 'This component is intended for the /rd page.',
-}
-
+const detectionCollapseDelayMs = 1000
 const modeTexts: Record<RdMode, MessageDict> = {
   0: { zh: '自动选择', en: 'Auto choose' },
   1: { zh: '默认直接访问', en: 'Prefer direct access' },
@@ -34,26 +32,28 @@ const modeTexts: Record<RdMode, MessageDict> = {
 
 const labels = {
   title: { zh: 'ZJUI 智能跳转', en: 'ZJUI smart redirect' },
-  subtitle: {
-    zh: '复刻 zjuers.com/rd 的核心行为：识别目标网址、生成 WebVPN 地址、检测校园网并自动或手动跳转。',
-    en: 'Replicates the core flow of zjuers.com/rd: URL parsing, WebVPN conversion, campus-network detection, and auto/manual redirect.',
-  },
-  targetUrl: { zh: '目标网址', en: 'Target URL' },
-  processedUrl: { zh: '处理结果', en: 'Processed URL' },
-  originalUrl: { zh: '原始 URL', en: 'Original URL' },
-  convertedUrl: { zh: '转换后 URL', en: 'Converted URL' },
+  subtitle: { zh: '智能检测网络环境并提供访问路径。', en: 'Smart redirect helper.' },
+  targetUrl: { zh: 'WebVPN 网址', en: 'WebVPN URL' },
+  directUrl: { zh: '直连网址', en: 'Direct URL' },
   directAccess: { zh: '直接访问', en: 'Direct access' },
   webvpnAccess: { zh: 'WebVPN 访问', en: 'WebVPN access' },
-  jumpNow: { zh: '立即跳转', en: 'Jump now' },
   jumping: { zh: '正在跳转…', en: 'Redirecting…' },
   cancelAutoJump: { zh: '取消自动跳转', en: 'Cancel auto jump' },
   retryDetection: { zh: '重新检测', en: 'Retry detection' },
   copy: { zh: '复制', en: 'Copy' },
   copied: { zh: '已复制', en: 'Copied' },
+  rvpnLogin: { zh: '登录 RVPN', en: 'Login RVPN' },
+  rvpnPromptTitle: { zh: 'RVPN 登录提示', en: 'RVPN login' },
+  rvpnPromptBody: {
+    zh: '请先在新标签页完成 RVPN 登录，再继续访问目标网址。',
+    en: 'Complete RVPN login in the new tab, then continue to the target URL.',
+  },
+  visitTarget: { zh: '访问目标网址', en: 'Open target URL' },
+  close: { zh: '关闭', en: 'Close' },
+  pathSource: { zh: 'by ZJUIntl Index', en: 'by ZJUIntl Index' },
+  serviceNote: { zh: '本服务仅供浙江大学师生使用', en: 'For Zhejiang University users only' },
   urlError: { zh: '网址存在错误，无法自动跳转。', en: 'The URL is invalid and cannot be redirected automatically.' },
   noUrl: { zh: '未检测到目标 URL。', en: 'No target URL was provided.' },
-  invalidUrl: { zh: '无法识别的网址', en: 'Unrecognized URL' },
-  currentPath: { zh: '当前路径', en: 'Current path' },
   mode: { zh: '模式', en: 'Mode' },
   detection: { zh: '网络检测', en: 'Network detection' },
   detectionElapsed: { zh: '检测耗时', en: 'Elapsed' },
@@ -61,9 +61,7 @@ const labels = {
   detectionImage: { zh: 'CC98 探测', en: 'CC98 probe' },
   overallStatus: { zh: '综合结论', en: 'Overall verdict' },
   countdown: { zh: '自动跳转倒计时', en: 'Auto-jump countdown' },
-  manualActions: { zh: '手动操作', en: 'Manual actions' },
   viewUrl: { zh: '查看 URL', en: 'View URL' },
-  routeWarning,
 }
 
 function t(locale: Locale, value: MessageDict): string {
@@ -97,16 +95,22 @@ export function useRdPage() {
   const countdownTarget = ref<string | null>(null)
   const isAutoJumpCancelled = ref(false)
   const isJumping = ref(false)
-  const copiedField = ref<'target' | 'processed' | null>(null)
+  const copiedField = ref<'webvpn' | 'direct' | null>(null)
   const processingError = ref<string | null>(null)
+  const isRvpnModalOpen = ref(false)
+  const areDetectionDetailsCollapsed = ref(false)
 
   let detectionTimer: number | null = null
   let countdownTimer: number | null = null
   let detectionAbort: AbortController | null = null
   let copyFeedbackTimer: number | null = null
+  let detectionCollapseTimer: number | null = null
+  let probeRetryTimer: number | null = null
   let isDetectionResolved = false
+  let detectionRunId = 0
+  let locationRefreshRunId = 0
+  let stopLocationSync: (() => void) | null = null
 
-  const pathWarning = computed(() => (!isRdPath(query.value.path) ? t(locale.value, labels.routeWarning) : ''))
   const modeText = computed(() => t(locale.value, modeTexts[query.value.mode]))
   const recommendationText = computed(() => {
     if (query.value.mode !== 0 && query.value.mode !== 3) return ''
@@ -119,21 +123,12 @@ export function useRdPage() {
         ? '推荐 WebVPN 访问'
         : 'Recommended: WebVPN access'
   })
-  const targetUrl = computed(() => urls.value.directUrl ?? urls.value.inputUrl)
-  const processedUrl = computed(() => urls.value.webvpnUrl ?? '')
+  const webvpnUrl = computed(() => urls.value.webvpnUrl ?? '')
+  const directUrl = computed(() => urls.value.directUrl ?? '')
   const hasTargetSection = computed(() => query.value.hide !== 0)
   const hasProcessedSection = computed(() => query.value.hide !== 1)
   const canDirectJump = computed(() => Boolean(urls.value.isValid && urls.value.directUrl))
   const canWebVpnJump = computed(() => Boolean(urls.value.isValid && urls.value.webvpnUrl))
-  const autoCountdownLabel = computed(() => {
-    const target = countdownTarget.value
-    if (!target) return ''
-    if (target === urls.value.webvpnUrl) {
-      return t(locale.value, labels.webvpnAccess)
-    }
-    return t(locale.value, labels.directAccess)
-  })
-
   function clearDetectionTimer() {
     if (detectionTimer !== null) {
       window.clearInterval(detectionTimer)
@@ -155,11 +150,32 @@ export function useRdPage() {
     }
   }
 
+  function clearDetectionCollapseTimer() {
+    if (detectionCollapseTimer !== null) {
+      window.clearTimeout(detectionCollapseTimer)
+      detectionCollapseTimer = null
+    }
+  }
+
+  function clearProbeRetryTimer() {
+    if (probeRetryTimer !== null) {
+      window.clearTimeout(probeRetryTimer)
+      probeRetryTimer = null
+    }
+  }
+
+  function isActiveDetectionRun(runId: number) {
+    return detectionRunId === runId
+  }
+
   function resetDetection() {
     detectionAbort?.abort()
     detectionAbort = null
     clearDetectionTimer()
+    clearDetectionCollapseTimer()
+    clearProbeRetryTimer()
     isDetectionResolved = false
+    areDetectionDetailsCollapsed.value = false
     detection.value = defaultDetection(locale.value)
   }
 
@@ -175,10 +191,16 @@ export function useRdPage() {
       completed: true,
       isCampusNetwork: isCampus,
       elapsedMs,
+      progress: 100,
       overallStatus: isCampus
         ? makeStatus(locale.value, 'success', '✅ 您已成功连接校园网', '✅ Campus network detected')
         : makeStatus(locale.value, 'fail', '❌ 非校园网', '❌ Off campus network'),
     }
+
+    clearDetectionCollapseTimer()
+    detectionCollapseTimer = window.setTimeout(() => {
+      areDetectionDetailsCollapsed.value = true
+    }, detectionCollapseDelayMs)
 
     if (query.value.mode === 0 && !isAutoJumpCancelled.value) {
       startCountdown(isCampus)
@@ -204,8 +226,10 @@ export function useRdPage() {
 
   async function runDetection() {
     resetDetection()
+    const runId = ++detectionRunId
     const startedAt = Date.now()
-    detectionAbort = new AbortController()
+    const abortController = new AbortController()
+    detectionAbort = abortController
     detection.value = {
       ...defaultDetection(locale.value),
       fetchStatus: makeStatus(locale.value, 'loading', '检测中…', 'Checking…'),
@@ -222,24 +246,37 @@ export function useRdPage() {
       }
     }, 100)
 
-    detectCampusApi(detectionAbort.signal).then((result) => {
+    detectCampusApi(abortController.signal).then((result) => {
+      if (!isActiveDetectionRun(runId)) return
+
       detection.value = {
         ...detection.value,
         fetchDone: true,
-        fetchStatus: makeStatus(locale.value, result.ok ? 'success' : 'fail', result.text, result.text),
+        fetchStatus: makeStatus(
+          locale.value,
+          result.ok ? 'success' : 'fail',
+          result.text.zh,
+          result.text.en
+        ),
         isCampusNetwork: result.isCampus ? true : detection.value.isCampusNetwork,
       }
       maybeFinalizeDetection()
     })
 
-    const probeOnce = () => probeCampusImage(detectionAbort?.signal)
+    const probeOnce = () => probeCampusImage(abortController.signal)
     probeOnce()
       .catch(() => new Promise<boolean>((resolve, reject) => {
-        window.setTimeout(() => {
+        probeRetryTimer = window.setTimeout(() => {
+          if (!isActiveDetectionRun(runId)) {
+            reject(new DOMException('Aborted', 'AbortError'))
+            return
+          }
           probeOnce().then(resolve).catch(reject)
         }, 100)
       }))
       .then(() => {
+        if (!isActiveDetectionRun(runId)) return
+
         detection.value = {
           ...detection.value,
           imageDone: true,
@@ -249,6 +286,8 @@ export function useRdPage() {
         maybeFinalizeDetection()
       })
       .catch(() => {
+        if (!isActiveDetectionRun(runId)) return
+
         detection.value = {
           ...detection.value,
           imageDone: true,
@@ -286,21 +325,41 @@ export function useRdPage() {
   }
 
   async function refreshFromLocation() {
+    const currentRefreshRunId = ++locationRefreshRunId
+
     locale.value = detectLocale()
     query.value = parseRdQuery()
     processingError.value = null
     isAutoJumpCancelled.value = false
     isJumping.value = false
+    isRvpnModalOpen.value = false
+    areDetectionDetailsCollapsed.value = false
     stopCountdown()
     resetDetection()
 
-    urls.value = await resolveRdUrls(query.value.normalizedUrl)
-    if (!urls.value.isValid) {
-      processingError.value = urls.value.error ?? 'invalid-url'
+    const canStartDirectModeEarly = query.value.mode === 1
+      && Boolean(query.value.normalizedUrl)
+      && isValidHttpUrl(query.value.normalizedUrl)
+      && !isWebVpnUrl(query.value.normalizedUrl)
+
+    if (canStartDirectModeEarly) {
+      urls.value = {
+        isValid: true,
+        inputUrl: query.value.normalizedUrl,
+        directUrl: query.value.normalizedUrl,
+      }
+      startCountdown(true)
+    }
+
+    const resolvedUrls = await resolveRdUrls(query.value.normalizedUrl)
+    if (currentRefreshRunId !== locationRefreshRunId) {
       return
     }
 
-    if (query.value.mode === 1) {
+    urls.value = resolvedUrls
+    if (!resolvedUrls.isValid) {
+      processingError.value = resolvedUrls.error ?? 'invalid-url'
+    } else if (query.value.mode === 1 && !canStartDirectModeEarly) {
       startCountdown(true)
     } else if (query.value.mode === 2) {
       startCountdown(false)
@@ -317,14 +376,24 @@ export function useRdPage() {
   function jumpTo(url: string | null | undefined) {
     if (!url || !urls.value.isValid) return
     stopCountdown()
+    isRvpnModalOpen.value = false
     isJumping.value = true
     window.setTimeout(() => {
       window.location.href = url
     }, 500)
   }
 
-  async function copyUrl(field: 'target' | 'processed') {
-    const value = field === 'target' ? targetUrl.value : processedUrl.value
+  function openRvpn() {
+    window.open('https://vpn.zju.edu.cn/', '_blank', 'noopener,noreferrer')
+    isRvpnModalOpen.value = true
+  }
+
+  function closeRvpnModal() {
+    isRvpnModalOpen.value = false
+  }
+
+  async function copyUrl(field: 'webvpn' | 'direct') {
+    const value = field === 'webvpn' ? webvpnUrl.value : directUrl.value
     if (!value) return
     await navigator.clipboard.writeText(value)
     copiedField.value = field
@@ -334,17 +403,16 @@ export function useRdPage() {
     }, copyFeedbackTimerMs)
   }
 
-  function onPopState() {
-    void refreshFromLocation()
-  }
-
   onMounted(() => {
     void refreshFromLocation()
-    window.addEventListener('popstate', onPopState)
+    stopLocationSync = subscribeToLocationChanges(() => {
+      void refreshFromLocation()
+    })
   })
 
   onBeforeUnmount(() => {
-    window.removeEventListener('popstate', onPopState)
+    stopLocationSync?.()
+    stopLocationSync = null
     resetDetection()
     stopCountdown()
     clearCopyFeedbackTimer()
@@ -358,23 +426,25 @@ export function useRdPage() {
     detection,
     modeText,
     recommendationText,
-    targetUrl,
-    processedUrl,
-    pathWarning,
+    webvpnUrl,
+    directUrl,
     hasTargetSection,
     hasProcessedSection,
     canDirectJump,
     canWebVpnJump,
     countdownSeconds,
     countdownTarget,
-    autoCountdownLabel,
     isAutoJumpCancelled,
     isJumping,
     copiedField,
     processingError,
+    isRvpnModalOpen,
+    areDetectionDetailsCollapsed,
     cancelAutoJump,
+    closeRvpnModal,
     copyUrl,
     jumpTo,
+    openRvpn,
     refreshFromLocation,
     t: (value: MessageDict) => t(locale.value, value),
   }

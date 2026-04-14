@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { reactive } from 'vue'
 import { useRdPage } from '../../composables/useRdPage'
 
 const rd = reactive(useRdPage())
 
-const overallBadgeClass = computed(() => `rd-page__badge rd-page__badge--${rd.detection.overallStatus.tone}`)
-
 function statusClass(tone: 'idle' | 'loading' | 'success' | 'fail' | 'info') {
   return `rd-page__status rd-page__status--${tone}`
+}
+
+function progressClass(completed: boolean, isCampusNetwork: boolean | null) {
+  if (!completed || isCampusNetwork === null) {
+    return 'rd-page__progress-bar rd-page__progress-bar--active'
+  }
+
+  return isCampusNetwork
+    ? 'rd-page__progress-bar rd-page__progress-bar--success'
+    : 'rd-page__progress-bar rd-page__progress-bar--fail'
 }
 </script>
 
@@ -15,187 +23,67 @@ function statusClass(tone: 'idle' | 'loading' | 'success' | 'fail' | 'info') {
   <div class="rd-page">
     <div class="rd-page__shell">
       <header class="rd-page__hero">
-        <div>
-          <p class="rd-page__eyebrow">
-            /rd
-          </p>
-          <h1 class="rd-page__title">
-            {{ rd.t(rd.labels.title) }}
-          </h1>
-          <p class="rd-page__subtitle">
-            {{ rd.t(rd.labels.subtitle) }}
-          </p>
-        </div>
-
-        <div class="rd-page__meta-card">
-          <dl class="rd-page__meta-list">
-            <div>
-              <dt>{{ rd.t(rd.labels.currentPath) }}</dt>
-              <dd>{{ rd.query.path }}</dd>
-            </div>
-            <div>
-              <dt>{{ rd.t(rd.labels.mode) }}</dt>
-              <dd>
-                {{ rd.modeText }}
-                <span
-                  v-if="rd.recommendationText"
-                  :class="overallBadgeClass"
-                >
-                  {{ rd.recommendationText }}
-                </span>
-              </dd>
-            </div>
-          </dl>
-          <p
-            v-if="rd.pathWarning"
-            class="rd-page__warning"
-          >
-            {{ rd.pathWarning }}
-          </p>
-        </div>
+        <h1 class="rd-page__title">
+          {{ rd.t(rd.labels.title) }}
+        </h1>
+        <p class="rd-page__subtitle">
+          {{ rd.t(rd.labels.subtitle) }}
+        </p>
       </header>
 
-      <section
-        v-if="rd.processingError"
-        class="rd-page__card rd-page__card--error"
-      >
-        <h2>{{ rd.t(rd.labels.targetUrl) }}</h2>
-        <p>{{ rd.t(rd.labels.urlError) }}</p>
-        <p class="rd-page__code">
-          {{ rd.query.normalizedUrl || rd.t(rd.labels.noUrl) }}
-        </p>
-      </section>
+      <main class="rd-page__card">
+        <section class="rd-page__mode">
+          <div class="rd-page__mode-row">
+            <div class="rd-page__mode-text">
+              <span class="rd-page__mode-label">
+                {{ rd.t(rd.labels.mode) }}
+              </span>
+              <strong>{{ rd.modeText }}</strong>
+            </div>
 
-      <section
-        v-else
-        class="rd-page__grid"
-      >
-        <article
-          v-if="rd.hasTargetSection"
-          class="rd-page__card"
-        >
-          <div class="rd-page__card-header">
-            <h2>{{ rd.t(rd.labels.targetUrl) }}</h2>
-            <button
-              class="rd-page__copy"
-              type="button"
-              @click="rd.copyUrl('target')"
-            >
-              {{ rd.copiedField === 'target' ? rd.t(rd.labels.copied) : rd.t(rd.labels.copy) }}
-            </button>
-          </div>
-          <p class="rd-page__code">
-            {{ rd.targetUrl }}
-          </p>
-        </article>
-
-        <article
-          v-if="rd.hasProcessedSection"
-          class="rd-page__card"
-        >
-          <div class="rd-page__card-header">
-            <h2>{{ rd.t(rd.labels.processedUrl) }}</h2>
-            <button
-              class="rd-page__copy"
-              type="button"
-              @click="rd.copyUrl('processed')"
-            >
-              {{ rd.copiedField === 'processed' ? rd.t(rd.labels.copied) : rd.t(rd.labels.copy) }}
-            </button>
-          </div>
-          <p class="rd-page__code">
-            {{ rd.processedUrl }}
-          </p>
-        </article>
-      </section>
-
-      <section class="rd-page__grid">
-        <article class="rd-page__card">
-          <div class="rd-page__card-header">
-            <h2>{{ rd.t(rd.labels.detection) }}</h2>
-            <button
-              class="rd-page__ghost"
-              type="button"
-              @click="rd.refreshFromLocation"
-            >
-              {{ rd.t(rd.labels.retryDetection) }}
-            </button>
-          </div>
-
-          <div class="rd-page__progress-track">
             <div
-              class="rd-page__progress-bar"
-              :style="{ width: `${rd.detection.progress}%` }"
-            />
+              v-if="rd.recommendationText"
+              class="rd-page__recommendation"
+            >
+              {{ rd.recommendationText }}
+            </div>
           </div>
 
-          <dl class="rd-page__meta-list rd-page__meta-list--stacked">
-            <div>
-              <dt>{{ rd.t(rd.labels.detectionElapsed) }}</dt>
-              <dd>{{ (rd.detection.elapsedMs / 1000).toFixed(1) }}s</dd>
-            </div>
-            <div>
-              <dt>{{ rd.t(rd.labels.detectionFetch) }}</dt>
-              <dd :class="statusClass(rd.detection.fetchStatus.tone)">
-                {{ rd.detection.fetchStatus.text }}
-              </dd>
-            </div>
-            <div>
-              <dt>{{ rd.t(rd.labels.detectionImage) }}</dt>
-              <dd :class="statusClass(rd.detection.imageStatus.tone)">
-                {{ rd.detection.imageStatus.text }}
-              </dd>
-            </div>
-            <div>
-              <dt>{{ rd.t(rd.labels.overallStatus) }}</dt>
-              <dd :class="statusClass(rd.detection.overallStatus.tone)">
-                {{ rd.detection.overallStatus.text }}
-              </dd>
-            </div>
-          </dl>
-        </article>
-
-        <article class="rd-page__card">
-          <h2>{{ rd.t(rd.labels.countdown) }}</h2>
-          <p
+          <div
             v-if="rd.countdownSeconds !== null"
-            class="rd-page__countdown"
+            class="rd-page__countdown-bar"
           >
-            {{ rd.autoCountdownLabel }} · {{ rd.countdownSeconds }}s
-          </p>
-          <p
-            v-else-if="rd.isAutoJumpCancelled"
-            class="rd-page__muted"
-          >
-            {{ rd.t(rd.labels.cancelAutoJump) }}
-          </p>
-          <p
-            v-else
-            class="rd-page__muted"
-          >
-            {{ rd.query.mode === 3 ? rd.modeText : rd.recommendationText || rd.modeText }}
-          </p>
+            <span>
+              {{ rd.t(rd.labels.countdown) }}: {{ rd.countdownSeconds }}s
+            </span>
+            <button
+              class="rd-page__cancel"
+              type="button"
+              @click="rd.cancelAutoJump"
+            >
+              {{ rd.t(rd.labels.cancelAutoJump) }}
+            </button>
+          </div>
+        </section>
 
+        <section
+          v-if="rd.processingError"
+          class="rd-page__alert rd-page__alert--error"
+        >
+          {{ rd.t(rd.labels.urlError) }}
+        </section>
+
+        <section class="rd-page__actions">
           <button
-            v-if="rd.countdownSeconds !== null"
-            class="rd-page__ghost"
+            class="rd-page__action rd-page__action--webvpn"
             type="button"
-            @click="rd.cancelAutoJump"
+            :disabled="!rd.canWebVpnJump"
+            @click="rd.jumpTo(rd.urls.webvpnUrl)"
           >
-            {{ rd.t(rd.labels.cancelAutoJump) }}
+            {{ rd.t(rd.labels.webvpnAccess) }}
           </button>
-        </article>
-      </section>
-
-      <section class="rd-page__card">
-        <div class="rd-page__card-header">
-          <h2>{{ rd.t(rd.labels.manualActions) }}</h2>
-          <span class="rd-page__muted">{{ rd.modeText }}</span>
-        </div>
-
-        <div class="rd-page__actions">
           <button
-            class="rd-page__primary"
+            class="rd-page__action rd-page__action--direct"
             type="button"
             :disabled="!rd.canDirectJump"
             @click="rd.jumpTo(rd.urls.directUrl)"
@@ -203,15 +91,150 @@ function statusClass(tone: 'idle' | 'loading' | 'success' | 'fail' | 'info') {
             {{ rd.t(rd.labels.directAccess) }}
           </button>
           <button
-            class="rd-page__primary rd-page__primary--alt"
+            class="rd-page__action rd-page__action--rvpn"
             type="button"
-            :disabled="!rd.canWebVpnJump"
-            @click="rd.jumpTo(rd.urls.webvpnUrl)"
+            @click="rd.openRvpn"
           >
-            {{ rd.t(rd.labels.webvpnAccess) }}
+            {{ rd.t(rd.labels.rvpnLogin) }}
+          </button>
+        </section>
+
+        <section class="rd-page__section">
+          <div class="rd-page__section-header">
+            <h2>{{ rd.t(rd.labels.detection) }}</h2>
+            <button
+              class="rd-page__secondary"
+              type="button"
+              @click="rd.refreshFromLocation"
+            >
+              {{ rd.t(rd.labels.retryDetection) }}
+            </button>
+          </div>
+
+          <div
+            class="rd-page__detection-details"
+            :class="{ 'rd-page__detection-details--collapsed': rd.areDetectionDetailsCollapsed }"
+            :aria-hidden="rd.areDetectionDetailsCollapsed"
+            data-testid="rd-detection-details"
+          >
+            <div class="rd-page__progress">
+              <div class="rd-page__progress-meta">
+                <span>{{ rd.t(rd.labels.detectionElapsed) }}</span>
+                <span>{{ (rd.detection.elapsedMs / 1000).toFixed(1) }}s</span>
+              </div>
+              <div class="rd-page__progress-track">
+                <div
+                  :class="progressClass(rd.detection.completed, rd.detection.isCampusNetwork)"
+                  :style="{ width: `${rd.detection.progress}%` }"
+                />
+              </div>
+            </div>
+
+            <div class="rd-page__status-list rd-page__status-list--details">
+              <div class="rd-page__status-item">
+                <span class="rd-page__status-label">{{ rd.t(rd.labels.detectionFetch) }}</span>
+                <span :class="statusClass(rd.detection.fetchStatus.tone)">
+                  {{ rd.detection.fetchStatus.text }}
+                </span>
+              </div>
+              <div class="rd-page__status-item">
+                <span class="rd-page__status-label">{{ rd.t(rd.labels.detectionImage) }}</span>
+                <span :class="statusClass(rd.detection.imageStatus.tone)">
+                  {{ rd.detection.imageStatus.text }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rd-page__status-list">
+            <div class="rd-page__status-item">
+              <span class="rd-page__status-label">{{ rd.t(rd.labels.overallStatus) }}</span>
+              <span :class="statusClass(rd.detection.overallStatus.tone)">
+                {{ rd.detection.overallStatus.text }}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          v-if="rd.hasTargetSection || rd.hasProcessedSection"
+          class="rd-page__section"
+        >
+          <h2>{{ rd.t(rd.labels.viewUrl) }}</h2>
+
+          <div
+            v-if="rd.hasProcessedSection"
+            class="rd-page__url-block"
+          >
+            <div class="rd-page__url-header">
+              <span>{{ rd.t(rd.labels.directUrl) }}</span>
+              <button
+                class="rd-page__copy"
+                type="button"
+                @click="rd.copyUrl('direct')"
+              >
+                {{ rd.copiedField === 'direct' ? rd.t(rd.labels.copied) : rd.t(rd.labels.copy) }}
+              </button>
+            </div>
+            <p class="rd-page__code">
+              {{ rd.directUrl || rd.t(rd.labels.noUrl) }}
+            </p>
+          </div>
+
+          <div
+            v-if="rd.hasTargetSection"
+            class="rd-page__url-block"
+          >
+            <div class="rd-page__url-header">
+              <span>{{ rd.t(rd.labels.targetUrl) }}</span>
+              <button
+                class="rd-page__copy"
+                type="button"
+                @click="rd.copyUrl('webvpn')"
+              >
+                {{ rd.copiedField === 'webvpn' ? rd.t(rd.labels.copied) : rd.t(rd.labels.copy) }}
+              </button>
+            </div>
+            <p class="rd-page__code">
+              {{ rd.webvpnUrl || rd.t(rd.labels.noUrl) }}
+            </p>
+          </div>
+        </section>
+
+        <footer class="rd-page__footer">
+          <p>{{ rd.t(rd.labels.pathSource) }}</p>
+          <p>{{ rd.t(rd.labels.serviceNote) }}</p>
+        </footer>
+      </main>
+    </div>
+
+    <div
+      v-if="rd.isRvpnModalOpen"
+      class="rd-page__overlay"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="rd-page__modal">
+        <h2>{{ rd.t(rd.labels.rvpnPromptTitle) }}</h2>
+        <p>{{ rd.t(rd.labels.rvpnPromptBody) }}</p>
+        <div class="rd-page__modal-actions">
+          <button
+            class="rd-page__action rd-page__action--rvpn"
+            type="button"
+            :disabled="!rd.canDirectJump"
+            @click="rd.jumpTo(rd.urls.directUrl)"
+          >
+            {{ rd.t(rd.labels.visitTarget) }}
+          </button>
+          <button
+            class="rd-page__secondary"
+            type="button"
+            @click="rd.closeRvpnModal"
+          >
+            {{ rd.t(rd.labels.close) }}
           </button>
         </div>
-      </section>
+      </div>
     </div>
 
     <div
@@ -220,7 +243,7 @@ function statusClass(tone: 'idle' | 'loading' | 'success' | 'fail' | 'info') {
       role="status"
       aria-live="polite"
     >
-      <div class="rd-page__overlay-card">
+      <div class="rd-page__modal">
         <div class="rd-page__spinner" />
         <p>{{ rd.t(rd.labels.jumping) }}</p>
       </div>
@@ -229,258 +252,299 @@ function statusClass(tone: 'idle' | 'loading' | 'success' | 'fail' | 'info') {
 </template>
 
 <style scoped>
-:global(body) {
-  margin: 0;
-  background: linear-gradient(135deg, #eef3fb 0%, #f8fafc 52%, #eef5ff 100%);
-  color: #19324b;
-  font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
-}
-
 :global(*) {
   box-sizing: border-box;
 }
 
 .rd-page {
   min-height: 100vh;
-  padding: 2rem 1rem 3rem;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 2.5rem;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+  color: #2d3748;
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 .rd-page__shell {
-  width: min(100%, 1120px);
-  margin: 0 auto;
-  display: grid;
-  gap: 1rem;
-}
-
-.rd-page__hero,
-.rd-page__grid {
-  display: grid;
-  gap: 1rem;
+  width: min(100%, 860px);
 }
 
 .rd-page__hero {
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
-  align-items: start;
+  margin-bottom: 1rem;
+  text-align: center;
 }
 
-.rd-page__eyebrow {
-  margin: 0 0 0.65rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #4d78c8;
+.rd-page__title,
+.rd-page__subtitle,
+.rd-page__section h2,
+.rd-page__footer p {
+  margin: 0;
 }
 
 .rd-page__title {
-  margin: 0;
-  font-size: clamp(2rem, 5vw, 3.2rem);
-  line-height: 1;
-  color: #0f2540;
-}
-
-.rd-page__subtitle,
-.rd-page__muted,
-.rd-page__warning {
-  margin: 0;
-  color: #5f7387;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2563eb;
 }
 
 .rd-page__subtitle {
-  margin-top: 0.9rem;
-  max-width: 64ch;
-  font-size: 1rem;
-  line-height: 1.65;
+  margin-top: 0.35rem;
+  color: #64748b;
 }
 
-.rd-page__meta-card,
 .rd-page__card {
-  border: 1px solid rgba(134, 163, 211, 0.28);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 20px 60px rgba(45, 90, 160, 0.1);
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
 }
 
-.rd-page__meta-card,
-.rd-page__card {
-  padding: 1.15rem 1.2rem;
-}
-
-.rd-page__card--error {
-  border-color: rgba(220, 38, 38, 0.22);
-  background: rgba(255, 245, 245, 0.9);
-}
-
-.rd-page__grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.rd-page__card-header,
-.rd-page__actions,
-.rd-page__meta-list {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.rd-page__card-header,
-.rd-page__actions {
-  justify-content: space-between;
-}
-
-.rd-page__actions {
-  justify-content: flex-start;
-  flex-wrap: wrap;
-}
-
-.rd-page__card h2 {
-  margin: 0;
-  font-size: 1.02rem;
-  color: #0f2540;
-}
-
-.rd-page__meta-list {
-  margin: 0;
-  padding: 0;
-  flex-wrap: wrap;
-}
-
-.rd-page__meta-list--stacked {
-  display: grid;
+.rd-page__mode,
+.rd-page__section,
+.rd-page__footer {
   margin-top: 1rem;
 }
 
-.rd-page__meta-list div {
-  display: grid;
-  gap: 0.12rem;
+.rd-page__mode {
+  margin-top: 0;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
 }
 
-.rd-page__meta-list dt {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #6d84a0;
-}
-
-.rd-page__meta-list dd {
-  margin: 0;
-  color: #18324d;
-}
-
-.rd-page__badge,
-.rd-page__status,
-.rd-page__copy,
-.rd-page__ghost,
-.rd-page__primary {
-  border-radius: 999px;
-  font: inherit;
-}
-
-.rd-page__badge {
-  display: inline-flex;
+.rd-page__mode-row,
+.rd-page__status-item,
+.rd-page__url-header,
+.rd-page__modal-actions {
+  display: flex;
   align-items: center;
-  padding: 0.18rem 0.7rem;
-  margin-left: 0.6rem;
-  font-size: 0.84rem;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.rd-page__badge--success,
-.rd-page__status--success {
+.rd-page__mode-label,
+.rd-page__status-label {
+  color: #64748b;
+  margin-right: 0.45rem;
+}
+
+.rd-page__recommendation {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
   color: #166534;
-  background: rgba(187, 247, 208, 0.5);
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
-.rd-page__badge--fail,
-.rd-page__status--fail {
-  color: #991b1b;
-  background: rgba(254, 202, 202, 0.55);
+.rd-page__countdown-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+  font-size: 0.94rem;
 }
 
-.rd-page__badge--info,
-.rd-page__status--info,
-.rd-page__status--idle,
-.rd-page__status--loading {
-  color: #1d4ed8;
-  background: rgba(191, 219, 254, 0.55);
-}
-
-.rd-page__warning {
-  margin-top: 0.7rem;
-}
-
-.rd-page__code {
-  margin: 0.9rem 0 0;
-  padding: 0.9rem 1rem;
-  border-radius: 18px;
-  background: rgba(239, 246, 255, 0.9);
-  color: #0f2540;
-  word-break: break-all;
-  line-height: 1.6;
-}
-
-.rd-page__copy,
-.rd-page__ghost,
-.rd-page__primary {
+.rd-page__cancel,
+.rd-page__secondary,
+.rd-page__copy {
   border: 0;
+  border-radius: 8px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 0.5rem 0.8rem;
+  font: inherit;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
 
-.rd-page__copy,
-.rd-page__ghost {
-  padding: 0.55rem 0.9rem;
-  color: #2a5bb5;
-  background: rgba(219, 234, 254, 0.7);
+.rd-page__alert {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
 }
 
-.rd-page__primary {
-  padding: 0.8rem 1.2rem;
-  color: #fff;
-  background: linear-gradient(135deg, #2563eb, #4338ca);
-  box-shadow: 0 12px 28px rgba(67, 56, 202, 0.24);
+.rd-page__alert--error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
 }
 
-.rd-page__primary--alt {
-  background: linear-gradient(135deg, #7c3aed, #5b21b6);
-  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.24);
+.rd-page__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
 }
 
-.rd-page__copy:hover,
-.rd-page__ghost:hover,
-.rd-page__primary:hover {
-  transform: translateY(-1px);
+.rd-page__action {
+  border: 0;
+  border-radius: 10px;
+  min-height: 2.9rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
 }
 
-.rd-page__copy:disabled,
-.rd-page__ghost:disabled,
-.rd-page__primary:disabled {
-  cursor: not-allowed;
+.rd-page__action:disabled {
   opacity: 0.55;
-  transform: none;
-  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.rd-page__action--webvpn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.rd-page__action--direct {
+  background: linear-gradient(135deg, #4facfe 0%, #00c6ff 100%);
+}
+
+.rd-page__action--rvpn {
+  background: linear-gradient(135deg, #43e97b 0%, #38bdf8 100%);
+}
+
+.rd-page__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.rd-page__detection-details {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0;
+  opacity: 1;
+  max-height: 16rem;
+  overflow: hidden;
+  transform: translateY(0);
+  transform-origin: top;
+  transition:
+    opacity 0.3s ease,
+    max-height 0.3s ease,
+    margin-top 0.3s ease,
+    transform 0.3s ease;
+}
+
+.rd-page__detection-details--collapsed {
+  opacity: 0;
+  max-height: 0;
+  margin-top: -0.35rem;
+  pointer-events: none;
+  transform: translateY(-0.4rem);
+}
+
+.rd-page__progress {
+  min-width: 0;
+}
+
+.rd-page__progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+  color: #64748b;
 }
 
 .rd-page__progress-track {
-  margin-top: 0.75rem;
-  height: 6px;
+  width: 100%;
+  height: 4px;
   border-radius: 999px;
-  background: rgba(191, 219, 254, 0.65);
+  background: #e5e7eb;
   overflow: hidden;
 }
 
 .rd-page__progress-bar {
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #2563eb, #7c3aed);
   transition: width 0.1s linear;
 }
 
-.rd-page__countdown {
-  margin: 0.8rem 0;
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  line-height: 1.1;
-  color: #0f2540;
+.rd-page__progress-bar--active {
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+}
+
+.rd-page__progress-bar--success {
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+}
+
+.rd-page__progress-bar--fail {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+}
+
+.rd-page__status-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.rd-page__status-list--details {
+  margin-top: 0;
+}
+
+.rd-page__status-item {
+  padding: 0.8rem 0.9rem;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.rd-page__status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+
+.rd-page__status--success {
+  color: #166534;
+  background: rgba(187, 247, 208, 0.55);
+}
+
+.rd-page__status--fail {
+  color: #b91c1c;
+  background: rgba(254, 202, 202, 0.6);
+}
+
+.rd-page__status--idle,
+.rd-page__status--loading,
+.rd-page__status--info {
+  color: #1d4ed8;
+  background: rgba(191, 219, 254, 0.6);
+}
+
+.rd-page__url-block + .rd-page__url-block {
+  margin-top: 0.75rem;
+}
+
+.rd-page__code {
+  margin: 0.55rem 0 0;
+  padding: 0.8rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f8fafc;
+  color: #1e3a5f;
+  font-family: 'SFMono-Regular', 'JetBrains Mono', 'Menlo', monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.rd-page__footer {
+  display: grid;
+  gap: 0.3rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.88rem;
 }
 
 .rd-page__overlay {
@@ -489,28 +553,40 @@ function statusClass(tone: 'idle' | 'loading' | 'success' | 'fail' | 'info') {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(15, 37, 64, 0.28);
-  backdrop-filter: blur(10px);
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 50;
 }
 
-.rd-page__overlay-card {
-  min-width: min(100%, 280px);
-  padding: 1.4rem 1.6rem;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.92);
-  display: grid;
-  place-items: center;
-  gap: 0.8rem;
-  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.22);
+.rd-page__modal {
+  width: min(100%, 400px);
+  padding: 1.4rem;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.2);
+}
+
+.rd-page__modal h2,
+.rd-page__modal p {
+  margin: 0;
+}
+
+.rd-page__modal p {
+  margin-top: 0.6rem;
+  color: #64748b;
+}
+
+.rd-page__modal-actions {
+  margin-top: 1rem;
 }
 
 .rd-page__spinner {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 999px;
   border: 3px solid rgba(37, 99, 235, 0.18);
   border-top-color: #2563eb;
   animation: rd-page-spin 0.8s linear infinite;
+  margin-bottom: 0.5rem;
 }
 
 @keyframes rd-page-spin {
@@ -519,27 +595,25 @@ function statusClass(tone: 'idle' | 'loading' | 'success' | 'fail' | 'info') {
   }
 }
 
-@media (max-width: 900px) {
-  .rd-page__hero,
-  .rd-page__grid {
+@media (max-width: 720px) {
+  .rd-page__actions,
+  .rd-page__mode-row,
+  .rd-page__countdown-bar,
+  .rd-page__section-header,
+  .rd-page__status-item,
+  .rd-page__url-header,
+  .rd-page__modal-actions {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .rd-page {
-    padding-inline: 0.8rem;
+    display: grid;
   }
 
-  .rd-page__meta-card,
-  .rd-page__card {
-    border-radius: 20px;
-    padding: 1rem;
-  }
-
-  .rd-page__card-header {
-    align-items: flex-start;
-    flex-direction: column;
+  .rd-page__mode-row,
+  .rd-page__countdown-bar,
+  .rd-page__section-header,
+  .rd-page__status-item,
+  .rd-page__url-header,
+  .rd-page__modal-actions {
+    align-items: start;
   }
 }
 </style>
