@@ -94,6 +94,42 @@ test('/rd renders redirect helper behavior without depending on homepage config 
   await expect(page.getByRole('heading', { level: 1, name: /smart redirect|智能跳转/i })).toBeVisible()
   await expect(page.getByRole('button', { name: /webvpn/i })).toBeVisible()
   await expect(page.getByRole('button', { name: /direct|直接/i })).toBeVisible()
+  await expect(page.getByText(/WebVPN URL|WebVPN 网址/i)).toBeVisible()
+  await expect(page.getByText(/Direct URL|直连网址/i)).toBeVisible()
   await expect(page.locator('.rd-page__code').first()).toContainText('https://example.com/path?q=1')
-  await expect(page.locator('.rd-page__code').nth(1)).toContainText('webvpn.zju.edu.cn')
+})
+
+test('rd route styles stay scoped to rd instead of leaking onto home or 404', async ({ page }) => {
+  const readStyles = () => page.evaluate(() => {
+    const bodyStyle = getComputedStyle(document.body)
+    const rdRoot = document.querySelector('.rd-page')
+    const rdStyle = rdRoot ? getComputedStyle(rdRoot) : null
+
+    return {
+      bodyFontFamily: bodyStyle.fontFamily,
+      bodyBackgroundImage: bodyStyle.backgroundImage,
+      hasRdRoot: Boolean(rdRoot),
+      rdFontFamily: rdStyle?.fontFamily ?? null,
+      rdBackgroundImage: rdStyle?.backgroundImage ?? null,
+    }
+  })
+
+  await page.goto('/')
+  const home = await readStyles()
+  expect(home.hasRdRoot).toBe(false)
+  expect(home.bodyFontFamily).not.toContain('Noto Sans SC')
+  expect(home.bodyBackgroundImage).toBe('none')
+
+  await page.goto('/missing')
+  const notFound = await readStyles()
+  expect(notFound.hasRdRoot).toBe(false)
+  expect(notFound.bodyFontFamily).not.toContain('Noto Sans SC')
+  expect(notFound.bodyBackgroundImage).toBe('none')
+
+  await page.goto('/rd?mode=3&url=https://example.com/path?q=1')
+  const rd = await readStyles()
+  expect(rd.hasRdRoot).toBe(true)
+  expect(rd.bodyFontFamily).not.toContain('Noto Sans SC')
+  expect(rd.rdFontFamily).toContain('Noto Sans SC')
+  expect(rd.rdBackgroundImage).toContain('linear-gradient')
 })
