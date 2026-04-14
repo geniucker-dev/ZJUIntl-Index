@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import HomepageLayout from './components/homepage/HomepageLayout.vue'
+import RdPage from './components/rd/RdPage.vue'
 import { buildHomepageModel } from './components/homepage/model'
 import { loadSiteData } from './content'
 import { useAboutHash } from './composables/useAboutHash'
@@ -20,8 +21,10 @@ const { isOpen, open, close } = useAboutHash('#about')
 const { query, selectedEngineId, setEngine, submitSearch } = useSearch(data.searchEngines, {
   navigate: navigateTo,
 })
+const pathname = ref(window.location.pathname)
 
 const searchPanel = ref<SearchPanelExpose | null>(null)
+const isRedirectPage = computed(() => pathname.value === '/rd')
 
 const model = computed(() =>
   buildHomepageModel({
@@ -40,10 +43,26 @@ function onSubmit() {
     searchPanel.value?.focusInput()
   }
 }
+
+function syncPathname() {
+  pathname.value = window.location.pathname
+}
+
+onMounted(() => {
+  window.addEventListener('popstate', syncPathname)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', syncPathname)
+})
 </script>
 
 <template>
+  <RdPage
+    v-if="isRedirectPage"
+  />
   <HomepageLayout
+    v-else
     ref="searchPanel"
     :model="model"
     @open-about="open"

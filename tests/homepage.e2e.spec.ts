@@ -87,3 +87,13 @@ test('responsive widths stay usable without overflow or topbar collisions', asyn
     expect(geometry.controlsBottom).toBeGreaterThan(geometry.brandTop)
   }
 })
+
+test('/rd renders redirect helper behavior without depending on homepage config labels', async ({ page }) => {
+  await page.goto('/rd?mode=3&url=https://example.com/path?q=1')
+
+  await expect(page.getByRole('heading', { level: 1, name: /smart redirect|智能跳转/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /webvpn/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /direct|直接/i })).toBeVisible()
+  await expect(page.locator('.rd-page__code').first()).toContainText('https://example.com/path?q=1')
+  await expect(page.locator('.rd-page__code').nth(1)).toContainText('webvpn.zju.edu.cn')
+})

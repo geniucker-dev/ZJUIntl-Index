@@ -26,6 +26,14 @@ describe('App', () => {
     expect(container.querySelectorAll('a[title]').length).toBeGreaterThan(0)
   })
 
+  it('renders the rd page on /rd', async () => {
+    window.history.replaceState({}, '', '/rd?mode=3&url=https://example.com')
+    const { findByRole, queryByRole } = render(App)
+
+    expect(await findByRole('heading', { name: /smart redirect|智能跳转/i })).toBeTruthy()
+    expect(queryByRole('searchbox')).toBeNull()
+  })
+
   it('prevents navigation on empty search and leaves focus in input', async () => {
     const { getByRole } = render(App)
     const input = getByRole('searchbox') as HTMLInputElement
