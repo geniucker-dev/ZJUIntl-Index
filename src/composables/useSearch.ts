@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { getSafeStorage, type SafeStorage } from '../lib/storage'
 import type { SearchEngine } from '../types'
 
@@ -22,18 +22,30 @@ export function resolveInitialEngineId(engines: SearchEngine[], storage: SafeSto
 }
 
 export function useSearch(
-  engines: SearchEngine[],
+  engines: MaybeRefOrGetter<SearchEngine[]>,
   options?: { storage?: SafeStorage; navigate?: (url: string) => void }
 ) {
   const storage = options?.storage ?? getSafeStorage()
   const query = ref('')
-  const selectedEngineId = ref(resolveInitialEngineId(engines, storage))
+  const availableEngines = computed(() => toValue(engines))
+  const selectedEngineId = ref('')
+
+  watch(
+    availableEngines,
+    (currentEngines) => {
+      if (!currentEngines.some((engine) => engine.id === selectedEngineId.value)) {
+        selectedEngineId.value = resolveInitialEngineId(currentEngines, storage)
+      }
+    },
+    { immediate: true }
+  )
+
   const selectedEngine = computed(
-    () => engines.find((engine) => engine.id === selectedEngineId.value) ?? engines[0]
+    () => availableEngines.value.find((engine) => engine.id === selectedEngineId.value) ?? availableEngines.value[0]
   )
 
   const setEngine = (id: string) => {
-    if (engines.some((engine) => engine.id === id)) {
+    if (availableEngines.value.some((engine) => engine.id === id)) {
       selectedEngineId.value = id
       storage.setItem(STORAGE_KEY, id)
     }

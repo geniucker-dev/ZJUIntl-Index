@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import NotFoundPage from './components/NotFoundPage.vue'
 import HomepageLayout from './components/homepage/HomepageLayout.vue'
 import RdPage from './components/rd/RdPage.vue'
 import { buildHomepageModel } from './components/homepage/model'
@@ -8,34 +9,47 @@ import { useAboutHash } from './composables/useAboutHash'
 import { useLocale } from './composables/useLocale'
 import { useSearch } from './composables/useSearch'
 import { useTheme } from './composables/useTheme'
-import { navigateTo } from './lib/navigation'
+import { navigateTo, subscribeToLocationChanges } from './lib/navigation'
 
 type SearchPanelExpose = {
   focusInput: () => void
 }
 
-const data = loadSiteData()
+const pathname = ref(window.location.pathname)
+const routeKind = computed<'home' | 'rd' | 'not-found'>(() => {
+  if (pathname.value === '/') return 'home'
+  if (pathname.value === '/rd') return 'rd'
+  return 'not-found'
+})
+
+const data = computed(() => {
+  if (routeKind.value !== 'home') return null
+  return loadSiteData()
+})
 const { locale, toggleLocale } = useLocale()
 const { theme, toggleTheme } = useTheme()
 const { isOpen, open, close } = useAboutHash('#about')
-const { query, selectedEngineId, setEngine, submitSearch } = useSearch(data.searchEngines, {
+const { query, selectedEngineId, setEngine, submitSearch } = useSearch(() => data.value?.searchEngines ?? [], {
   navigate: navigateTo,
 })
-const pathname = ref(window.location.pathname)
 
 const searchPanel = ref<SearchPanelExpose | null>(null)
-const isRedirectPage = computed(() => pathname.value === '/rd')
+let stopLocationSync: (() => void) | null = null
 
-const model = computed(() =>
-  buildHomepageModel({
-    data,
+const model = computed(() => {
+  if (!data.value) {
+    throw new Error('Homepage model should only be accessed on the home route')
+  }
+
+  return buildHomepageModel({
+    data: data.value,
     locale: locale.value,
     theme: theme.value,
     query: query.value,
     selectedEngineId: selectedEngineId.value,
     isAboutOpen: isOpen.value,
   })
-)
+})
 
 function onSubmit() {
   const result = submitSearch()
@@ -49,20 +63,21 @@ function syncPathname() {
 }
 
 onMounted(() => {
-  window.addEventListener('popstate', syncPathname)
+  stopLocationSync = subscribeToLocationChanges(syncPathname)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('popstate', syncPathname)
+  stopLocationSync?.()
+  stopLocationSync = null
 })
 </script>
 
 <template>
   <RdPage
-    v-if="isRedirectPage"
+    v-if="routeKind === 'rd'"
   />
   <HomepageLayout
-    v-else
+    v-else-if="routeKind === 'home'"
     ref="searchPanel"
     :model="model"
     @open-about="open"
@@ -72,5 +87,12 @@ onBeforeUnmount(() => {
     @update-query="query = $event"
     @update-engine="setEngine"
     @submit-search="onSubmit"
+  />
+  <NotFoundPage
+    v-else
+    :locale="locale"
+    :theme="theme"
+    @toggle-locale="toggleLocale"
+    @toggle-theme="toggleTheme"
   />
 </template>
