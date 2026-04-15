@@ -126,7 +126,6 @@ function getThemeToggleLabel(locale: Locale, theme: Theme) {
   --homepage-accent-soft: #f4f7ff;
   --homepage-shadow: 0 10px 26px rgba(50, 50, 50, 0.06);
   --homepage-shell-width: min(100% - 2rem, 1160px);
-
   min-height: 100vh;
   color: var(--homepage-text);
   background: var(--homepage-page);

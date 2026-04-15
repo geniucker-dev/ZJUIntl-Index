@@ -137,13 +137,13 @@ defineExpose({
 <style scoped>
 :global(html) {
   scrollbar-gutter: stable;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 :global(body) {
   margin: 0;
   min-width: 320px;
-  overflow-x: hidden;
+  overflow-x: clip;
   color: #333;
   font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
   background: #f5f5f5;
