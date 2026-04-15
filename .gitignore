@@ -1,4 +1,5 @@
 .omx/
+.sisyphus/
 .playwright-cli/
 .playwright-mcp/
 node_modules/
